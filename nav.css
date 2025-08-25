@@ -1,0 +1,178 @@
+/* ===== NAV (shared) ===== */
+
+:root{
+  --text:#f3f5ff;
+  --accent-pink:#ff8ad6;
+  --accent-cyan:#86e7ff;
+  --accent-gold:#ffd166;
+}
+
+.menu-buttons{
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 10px; padding: 0;
+  background: transparent; border: 0; box-shadow: none;
+  z-index: 20;
+}
+
+.menu-buttons .btn{
+  --glow: var(--accent-pink, #ff8ad6);
+  display:inline-flex; align-items:center; justify-content:center;
+  padding: 10px 14px; border-radius: 999px;
+  font-weight: 800; letter-spacing:.02em; text-decoration:none;
+  color: var(--text, #f3f5ff);
+  background: #0f1116;
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 6px 16px rgba(0,0,0,.35);
+  transition: transform .2s, box-shadow .2s, background .2s, border-color .2s, filter .2s;
+}
+
+.menu-buttons .btn:hover,
+.menu-buttons .btn:focus-visible{
+  background: color-mix(in oklab, var(--glow), black 70%);
+  border-color: color-mix(in oklab, var(--glow), white 12%);
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--glow), transparent 65%),
+    0 14px 34px -8px color-mix(in oklab, var(--glow), transparent 78%),
+    0 10px 24px rgba(0,0,0,.35);
+  filter: saturate(1.05) brightness(1.02);
+  outline: none;
+}
+
+.menu-buttons .btn[aria-current="page"],
+.menu-buttons .btn.is-active{
+  background: linear-gradient(180deg,
+              color-mix(in oklab, var(--glow), black 65%),
+              color-mix(in oklab, var(--glow), black 78%));
+  border-color: color-mix(in oklab, var(--glow), white 15%);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--glow), transparent 55%),
+    0 12px 28px -8px color-mix(in oklab, var(--glow), transparent 70%);
+}
+
+/* màu theo thứ tự nút */
+.menu-buttons .btn:nth-child(1){ --glow: var(--accent-pink); } /* Homepage */
+.menu-buttons .btn:nth-child(2){ --glow: var(--accent-cyan); } /* About */
+.menu-buttons .btn:nth-child(3){ --glow: var(--accent-gold); } /* Works */
+
+@media (max-width:640px){
+  .menu-buttons{ top:12px; }
+  .menu-buttons .btn{ padding: 8px 12px; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .menu-buttons .btn{ transition:none !important; }
+}
+/* ===== PJAX overlay (global) ===== */
+.page-transition{
+  position:fixed; inset:0; z-index:9999; pointer-events:none;
+  /* bạn có thể đổi nền cho hợp màu site */
+  background:
+    radial-gradient(60% 80% at 50% 10%, rgba(134,231,255,.18) 0%, transparent 60%),
+    radial-gradient(60% 80% at 30% 90%, rgba(255,138,214,.18) 0%, transparent 60%),
+    var(--bg, #000);
+  opacity:0;
+}
+
+/* Khi rời trang cũ: overlay fade-in nhanh */
+body.page-leave .page-transition{
+  animation: pt-in .20s ease-out forwards;
+}
+/* Khi vào trang mới: overlay fade-out nhanh */
+body.page-enter-active .page-transition{
+  animation: pt-out .26s cubic-bezier(.25,.9,.3,1) forwards;
+}
+
+@keyframes pt-in  { from{opacity:0} to{opacity:1} }
+@keyframes pt-out { from{opacity:1} to{opacity:0} }
+/* Shared font just for the nav */
+@font-face{
+  font-family:"Space Grotesk Variable";
+  src:
+    url("fonts/SpaceGrotesk-VariableFont_wght.woff2") format("woff2-variations"),
+    url("fonts/SpaceGrotesk-VariableFont_wght.woff2") format("woff2");
+  font-weight:300 800;
+  font-style:normal;
+  font-display:swap;
+}
+
+:root{
+  --accent-pink:#ff8ad6;
+  --accent-cyan:#86e7ff;
+  --accent-gold:#ffd166;
+  --text:#f3f5ff;
+  --nav-font-size:14px;     /* chốt size để không lệch giữa trang */
+  --nav-font-weight:700;
+}
+
+/* Fixed menu */
+.menu-buttons{
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 10px; padding: 0;
+  background: transparent; border: 0; box-shadow: none;
+  z-index: 20;
+}
+
+/* Chips */
+.menu-buttons .btn{
+  --glow: var(--accent-pink);
+  display:inline-flex; align-items:center; justify-content:center;
+  padding: 10px 14px; border-radius: 999px;
+  text-decoration:none; letter-spacing:.02em;
+
+  /* ép font đồng bộ trên mọi trang */
+  font-family:"Space Grotesk Variable", system-ui, -apple-system, Segoe UI, sans-serif;
+  font-optical-sizing:auto;
+  font-weight:var(--nav-font-weight);
+  font-variation-settings:"wght" var(--nav-font-weight);
+  font-size:var(--nav-font-size);
+  line-height:1;
+
+  color: var(--text);
+  background:#0f1116;
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 6px 16px rgba(0,0,0,.35);
+  transition: transform .2s, box-shadow .2s, background .2s, border-color .2s, filter .2s;
+}
+
+/* hover/active */
+.menu-buttons .btn:hover,
+.menu-buttons .btn:focus-visible{
+  background: color-mix(in oklab, var(--glow), black 70%);
+  border-color: color-mix(in oklab, var(--glow), white 12%);
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--glow), transparent 65%),
+    0 14px 34px -8px color-mix(in oklab, var(--glow), transparent 78%),
+    0 10px 24px rgba(0,0,0,.35);
+  filter: saturate(1.05) brightness(1.02);
+  outline:none;
+}
+.menu-buttons .btn[aria-current="page"],
+.menu-buttons .btn.is-active{
+  background: linear-gradient(180deg,
+    color-mix(in oklab, var(--glow), black 65%),
+    color-mix(in oklab, var(--glow), black 78%));
+  border-color: color-mix(in oklab, var(--glow), white 15%);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--glow), transparent 55%),
+    0 12px 28px -8px color-mix(in oklab, var(--glow), transparent 70%);
+}
+
+/* màu từng nút */
+.menu-buttons .btn:nth-child(1){ --glow: var(--accent-pink); }
+.menu-buttons .btn:nth-child(2){ --glow: var(--accent-cyan); }
+.menu-buttons .btn:nth-child(3){ --glow: var(--accent-gold); }
+.menu-buttons .btn:nth-child(4){ --glow: var(--accent-cyan); }
+
+/* Mobile */
+@media (max-width:640px){
+  .menu-buttons{ top:12px; }
+  .menu-buttons .btn{ padding: 8px 12px; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+}
+
+/* (nếu trang khác đã có .menu-buttons .btn tự định nghĩa font-size, ta “chốt” lại) */
+.menu-buttons .btn{
+  font-size:var(--nav-font-size) !important;
+  line-height:1 !important;
+}

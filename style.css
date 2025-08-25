@@ -1,0 +1,468 @@
+/* =======================
+   Works page — soft neon glow (trimmed)
+   ======================= */
+
+/* Dark base */
+body.works-dark{
+  --bg:#050507; --text:#f3f5ff;
+  background:var(--bg); color:var(--text);
+}
+/* ============ FONTS (local) ============ */
+/* ContourGenerator (display) */
+@font-face{
+  font-family:"Contour";
+  src:
+    url("fonts/ContourGenerator.woff2") format("woff2"),
+    url("fonts/ContourGenerator.otf") format("opentype");
+  font-weight:400; font-style:normal; font-display:swap;
+}
+
+/* Space Grotesk Variable (UI/body) */
+@font-face{
+  font-family:"Space Grotesk Variable";
+  src:
+    url("fonts/SpaceGrotesk-VariableFont_wght.woff2") format("woff2-variations"),
+    url("fonts/SpaceGrotesk-VariableFont_wght.woff2") format("woff2");
+  font-weight:300 800; /* trục wght */
+  font-style:normal; font-display:swap;
+}
+
+/* ============ TOKENS ============ */
+:root{
+  --font-display: "Contour", "Space Grotesk Variable", system-ui, -apple-system, Segoe UI, sans-serif;
+  --font-ui:      "Space Grotesk Variable", system-ui, -apple-system, Segoe UI, sans-serif;
+}
+
+/* Toàn site mặc định dùng Space Grotesk Variable */
+html, body{
+  font-family: var(--font-ui);
+  font-optical-sizing: auto;     /* đẹp hơn với variable fonts */
+  font-weight: 450;              /* mid-weight mặc định, đổi tùy trang */
+}
+
+/* ============ ÁP DỤNG DISPLAY (Contour) ============ */
+/* Tiêu đề lớn các trang */
+.section.about h1,
+.section.works h1,
+.section.contact h1,
+.glitch-title,
+.glitch-ambient{
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: .02em;
+}
+
+/* (tuỳ chọn) tiêu đề mục con nếu muốn kiểu display đồng bộ */
+.works-section h2{
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: .04em;
+}
+
+/* Mọi phần còn lại tự dùng var(--font-ui) từ body */
+
+/* Section scaffold + palette */
+.section.works{
+  --muted: rgba(255,255,255,.7);
+  --card: rgba(255,255,255,.04);
+  --border: rgba(255,255,255,.12);
+  --accent-pink:#ff8ad6; --accent-cyan:#86e7ff; --accent-gold:#ffd166;
+
+  max-width:1120px; margin:0 auto; padding:64px 20px 88px; position:relative;
+}
+/* soft background glow */
+
+
+.section.works h1{ font-size:clamp(28px,3.5vw,44px); margin:0 0 10px; letter-spacing:.01em; }
+.works-section{ margin-top:40px; }
+.works-section h2{
+  font-size:clamp(18px,2vw,22px); font-weight:800; margin:0 0 16px; letter-spacing:.06em; text-transform:uppercase;
+  background:linear-gradient(90deg,var(--accent-pink),var(--accent-cyan),var(--accent-gold));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 0 8px color-mix(in oklab, var(--accent-pink), transparent 75%));
+}
+
+/* ===== Cards grid (Motion/Video) ===== */
+.works-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; margin-top:18px; }
+
+.work-card{ --glow:var(--accent-pink);
+  margin:0; padding:12px; border:1px solid var(--border); border-radius:16px; overflow:hidden;
+  background:linear-gradient(180deg,var(--card),transparent 140%);
+  transition:transform .25s, box-shadow .25s, border-color .25s; position:relative; isolation:isolate;
+}
+.work-card:nth-child(3n+2){ --glow:var(--accent-cyan); }
+.work-card:nth-child(3n){ --glow:var(--accent-gold); }
+
+.work-card::before{
+  content:""; position:absolute; inset:-1px; border-radius:16px;
+  background:radial-gradient(60% 60% at 50% 0%, color-mix(in oklab,var(--glow),transparent 80%) 0%, transparent 60%);
+  filter:blur(14px); opacity:0; transition:opacity .3s; z-index:-1;
+}
+.work-card img, .work-card video{
+  width:100%; height:auto; display:block; border-radius:12px; aspect-ratio:4/3; object-fit:cover; background:#0b0b0f;
+  box-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 10px 22px rgba(0,0,0,.35);
+  transition:transform .35s, filter .35s, box-shadow .35s;
+}
+.work-card figcaption{ margin-top:10px; font-size:.92rem; color:var(--muted); }
+.work-card a{ text-decoration:none; color:inherit; display:block; }
+
+.work-card:hover, .work-card:focus-within{
+  transform:translateY(-4px);
+  border-color:color-mix(in oklab,var(--glow),white 10%);
+  box-shadow:0 0 0 1px color-mix(in oklab,var(--glow),transparent 65%),
+             0 16px 40px -10px color-mix(in oklab,var(--glow),transparent 75%),
+             0 10px 28px rgba(0,0,0,.35);
+}
+.work-card:hover::before, .work-card:focus-within::before{ opacity:.9; }
+.work-card:hover img, .work-card:hover video{ transform:scale(1.02); filter:saturate(1.1) brightness(1.05); }
+.works-grid video::-webkit-media-controls-panel{ background:rgba(0,0,0,.25); backdrop-filter:blur(6px); }
+
+@media (max-width:520px){
+  .works-grid{ gap:14px; }
+  .work-card{ padding:10px; border-radius:14px; }
+  .work-card img, .work-card video{ border-radius:10px; }
+}
+@media (prefers-reduced-motion:reduce){
+  .work-card, .work-card img, .work-card video{ transition:none; }
+}
+
+/* ===== Illustrations strip (infinite belt) ===== */
+#illust-strip{
+  --tile-h: clamp(160px,26vh,260px);
+  --strip-gap:12px;   /* desktop gap */
+  --strip-pad:10px;   /* side padding */
+  --strip-radius:10px;
+}
+#illust-strip{ position:relative; overflow:hidden; border:none; background:transparent; box-shadow:none;
+  touch-action:pan-y; user-select:none;
+}
+#illust-strip .strip-track{ display:flex; will-change:transform; }
+#illust-strip .strip-set{ display:flex; align-items:center; gap:var(--strip-gap); padding:var(--strip-pad); }
+#illust-strip .tile{ flex:0 0 auto; }
+#illust-strip .tile__media{
+  height:var(--tile-h); width:auto; display:block; border-radius:var(--strip-radius);
+  background:#0b0b0f; transition:transform .18s, filter .18s;
+}
+/* edge fades */
+.strip-fade{ position:absolute; top:0; bottom:0; width:70px; pointer-events:none; }
+.strip-fade.left{ left:0;  background:linear-gradient(90deg,#050507,transparent); }
+.strip-fade.right{ right:0; background:linear-gradient(270deg,#050507,transparent); }
+
+/* ===== Lightbox ===== */
+.lightbox{ position:fixed; inset:0; background:rgba(5,5,10,.72); backdrop-filter:blur(6px);
+  display:grid; place-items:center; z-index:1000;
+}
+.lightbox[hidden]{ display:none; }
+.lightbox__content{ max-width:min(92vw,1200px); max-height:86vh; touch-action:none; cursor:grab; }
+.lightbox.dragging .lightbox__content{ cursor:grabbing; }
+.lightbox__content img, .lightbox__content video{
+  max-width:100%; max-height:86vh; display:block; border-radius:12px;
+  box-shadow:0 25px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08) inset;
+}
+.lightbox__close{
+  position:absolute; top:12px; right:16px; width:40px; height:40px; border-radius:999px;
+  border:1px solid rgba(255,255,255,.25); background:rgba(20,20,26,.6); color:#fff; font-size:20px; cursor:pointer;
+}
+.lightbox__close:hover{ background:rgba(20,20,26,.8); }
+
+/* ===== Responsive strip spacing ===== */
+@media (max-width:768px){
+  #illust-strip{ --strip-gap:0; --strip-pad:0; --strip-radius:0; }
+  #illust-strip .tile + .tile{ margin-left:-1px; } /* hide hairline gaps */
+}
+@media (max-width:480px){
+  #illust-strip .tile + .tile{ margin-left:-2px; }
+  #illust-strip{ --tile-h:180px; } /* optional: shorter tiles */
+}
+/* ===== Pink blurred edges for the strip (override) ===== */
+#illust-strip{
+  /* dễ chỉnh: */
+  --fade-w: 36px;                 /* độ rộng mép (nhỏ lại) */
+  --fade-rgb: 255,138,214;        /* màu hồng (#ff8ad6) */
+  --fade-alpha: .18;              /* độ nhạt của hồng */
+  --fade-blur: 10px;              /* độ blur lên ảnh bên dưới */
+}
+
+/* đặt trên track, blur background phía sau */
+
+
+/* gradient hồng → trong suốt */
+#illust-strip .strip-fade.left{
+  left: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(var(--fade-rgb), var(--fade-alpha)) 0%,
+    rgba(var(--fade-rgb), 0) 100%
+  );
+}
+#illust-strip .strip-fade.right{
+  right: 0;
+  background: linear-gradient(
+    270deg,
+    rgba(var(--fade-rgb), var(--fade-alpha)) 0%,
+    rgba(var(--fade-rgb), 0) 100%
+  );
+}
+
+/* mobile: hẹp hơn & hơi đậm hơn cho rõ */
+@media (max-width: 768px){
+  #illust-strip{
+    --fade-w: 24px;
+    --fade-alpha: .22;
+  }
+}
+
+/* ===== Global overlay cho chuyển trang (dùng chung) ===== */
+.page-transition{
+  position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+  background:
+    radial-gradient(60% 80% at 50% 10%, color-mix(in oklab, #86e7ff, transparent 80%) 0%, transparent 60%),
+    radial-gradient(60% 80% at 30% 90%, color-mix(in oklab, #ff8ad6, transparent 82%) 0%, transparent 60%),
+    var(--bg, #050507);
+  opacity: 0; transform: scale(1); will-change: opacity, transform, filter;
+  filter: blur(0);
+}
+@keyframes pt-in { /* che trang cũ nhanh */
+  from { opacity: 0; filter: blur(0px); }
+  to   { opacity: 1; filter: blur(3px); }
+}
+@keyframes pt-out{ /* mở trang mới nhanh */
+  from { opacity: 1; filter: blur(3px); }
+  to   { opacity: 0; filter: blur(0px); }
+}
+
+/* chạy overlay */
+body.page-leave .page-transition{ animation: pt-in .20s ease-out forwards; }
+body.page-enter-active .page-transition{ animation: pt-out .26s cubic-bezier(.25,.9,.3,1) forwards; }
+
+/* ===== Works: enter reveal (nhanh & stagger nhẹ) ===== */
+/* trạng thái ẩn ban đầu khi page vừa vào */
+body.page-enter-init .section.works h1,
+body.page-enter-init .works-section,
+body.page-enter-init .works-grid,
+body.page-enter-init #illust-strip{
+  opacity: 0;
+  transform: translateY(12px);
+  filter: blur(8px);
+}
+
+/* transition mặc định cho các block chính */
+.section.works h1,
+.works-section,
+.works-grid,
+#illust-strip{
+  transition:
+    opacity .42s ease,
+    transform .42s cubic-bezier(.22,1,.36,1),
+    filter .42s ease;
+}
+
+/* khi đã sẵn sàng hiển thị */
+body.page-enter-done .section.works h1{
+  opacity:1; transform:none; filter:none; transition-delay: 30ms;
+}
+body.page-enter-done .works-section{
+  opacity:1; transform:none; filter:none; transition-delay: 70ms;
+}
+body.page-enter-done .works-grid{
+  opacity:1; transform:none; filter:none; transition-delay: 100ms;
+}
+body.page-enter-done #illust-strip{
+  opacity:1; transform:none; filter:none; transition-delay: 130ms;
+}
+
+/* tôn trọng reduced motion */
+@media (prefers-reduced-motion: reduce){
+  .page-transition{ display:none; }
+  body.page-enter-init .section.works h1,
+  body.page-enter-init .works-section,
+  body.page-enter-init .works-grid,
+  body.page-enter-init #illust-strip{
+    opacity:1; transform:none; filter:none;
+  }
+}
+
+/* 1) Nền đen thuần cho trang Works */
+body.works-dark{
+  --bg: #000;            /* đổi từ #050507 -> #000 */
+  --text: #f3f5ff;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* 2) Mép mờ của strip bám theo màu nền (khỏi cứng #050507) */
+.strip-fade.left{  background: linear-gradient(90deg,  var(--bg, #000), transparent); }
+.strip-fade.right{ background: linear-gradient(270deg, var(--bg, #000), transparent); }
+
+/* 3) Overlay chuyển trang cũng lấy nền từ --bg (fallback đen) */
+.page-transition{
+  background:
+    radial-gradient(60% 80% at 50% 10%, color-mix(in oklab, #86e7ff, transparent 80%) 0%, transparent 60%),
+    radial-gradient(60% 80% at 30% 90%, color-mix(in oklab, #ff8ad6, transparent 82%) 0%, transparent 60%),
+    var(--bg, #000); /* fallback đen */
+}
+/* Force nền đen cho trang Works */
+html { background:#000; }  /* phòng trường hợp body trong suốt */
+
+body.works-dark{
+  --bg:#000;               /* biến nền dùng khắp nơi */
+  --text:#f3f5ff;
+  background: var(--bg) !important;  /* chặn rule trắng phía sau */
+  color: var(--text);
+}
+
+/* Mép mờ strip bám theo màu nền (khỏi cứng #050507) */
+.strip-fade.left{  background:linear-gradient(90deg,  var(--bg, #000), transparent); }
+.strip-fade.right{ background:linear-gradient(270deg, var(--bg, #000), transparent); }
+
+/* Overlay chuyển trang cũng dùng --bg */
+.page-transition{
+  background:
+    radial-gradient(60% 80% at 50% 10%, color-mix(in oklab, #86e7ff, transparent 80%) 0%, transparent 60%),
+    radial-gradient(60% 80% at 30% 90%, color-mix(in oklab, #ff8ad6, transparent 82%) 0%, transparent 60%),
+    var(--bg, #000);
+}
+/* ===== Works title — ambient glitch bursts (auto, no hover) ===== */
+.section.works .glitch-ambient{
+  position:relative;
+  --g1: var(--accent-pink);
+  --g2: var(--accent-cyan);
+  --g3: var(--accent-gold);
+  transform-origin:50% 60%;
+}
+
+/* 2 lớp chữ để cắt lát & lệch màu khi glitch */
+.section.works .glitch-ambient::before,
+.section.works .glitch-ambient::after{
+  content:attr(data-text);
+  position:absolute; inset:0;
+  opacity:0; pointer-events:none;
+}
+
+/* Chỉ bắt đầu chạy khi page enter xong để khỏi đụng transition vào trang */
+body.page-enter-done .section.works .glitch-ambient{
+  animation: works-zoom 9.6s linear infinite;
+}
+body.page-enter-done .section.works .glitch-ambient::before{
+  animation: works-gl1 9.6s steps(1,end) infinite;
+}
+body.page-enter-done .section.works .glitch-ambient::after{
+  animation: works-gl2 9.6s steps(1,end) infinite;
+  animation-delay:-2.1s; /* lệch nhịp cho tự nhiên hơn */
+}
+
+/* Zoom/pulse rất ngắn ở vài mốc thời gian → cảm giác “lâu lâu rung” */
+@keyframes works-zoom{
+  /* bình thường */
+  0%,8%,12%,33%,36%,61%,64%,86%,100% { transform:none; }
+  /* burst 1 */
+  9%   { transform:scale(1.022); }
+  10%  { transform:scale(1.035) rotate(.2deg); }
+  11%  { transform:scale(1.012); }
+  /* burst 2 */
+  34%  { transform:scale(1.028) skewX(.4deg); }
+  35%  { transform:scale(1.02); }
+  /* burst 3 */
+  62%  { transform:scale(1.025) rotate(-.15deg); }
+  63%  { transform:scale(1.018); }
+  /* burst 4 */
+  84%  { transform:scale(1.03) skewY(.3deg); }
+  85%  { transform:scale(1.016); }
+}
+
+/* Lát màu + lệch kênh: xuất hiện rất ngắn ở các “cửa sổ” thời gian */
+@keyframes works-gl1{
+  0%,8.9%{opacity:0; transform:none; clip-path:inset(0 0 0 0); text-shadow:none; color:inherit;}
+  /* burst 1 */
+  9%  {opacity:.9;  color:var(--g1);
+       clip-path:polygon(0 0,100% 0,100% 46%,0 46%);
+       transform:translate(-0.03em,-0.015em);
+       text-shadow: 0.06em 0 0 var(--g1), -0.03em -0.06em 0 var(--g2), 0.03em 0.06em 0 var(--g3);}
+  9.7%{transform:translate(0.02em,0.01em);}
+  10.4%{opacity:0; text-shadow:none; transform:none;}
+  /* burst 2 */
+  33.9%,36%{opacity:0; transform:none; text-shadow:none;}
+  34% {opacity:.85; color:var(--g2);
+       clip-path:polygon(0 54%,100% 54%,100% 72%,0 72%);
+       transform:translate(0.018em,-0.02em);
+       text-shadow: -0.05em -0.03em 0 var(--g1), 0.03em -0.03em 0 var(--g2), -0.05em -0.06em 0 var(--g3);}
+  34.8%{transform:translate(-0.016em,0.018em);}
+  35.2%{opacity:0; transform:none;}
+  /* burst 3 */
+  61%,64%{opacity:0; transform:none;}
+  62% {opacity:.9; color:var(--g3);
+       clip-path:polygon(0 18%,100% 18%,100% 32%,0 32%);
+       transform:translate(-0.02em,0.02em);}
+  63% {transform:translate(0.028em,-0.012em);}
+  /* burst 4 */
+  86%{opacity:0;}
+  84% {opacity:.88; color:var(--g1);
+       clip-path:polygon(0 80%,100% 80%,100% 100%,0 100%);
+       transform:translate(0.012em,0.02em);}
+  85% {opacity:0; transform:none;}
+}
+
+@keyframes works-gl2{
+  0%,8.5%{opacity:0; transform:none; clip-path:inset(0 0 0 0); text-shadow:none; color:inherit;}
+  /* lệch nhịp so với gl1 */
+  9.2% {opacity:.85; color:var(--g2);
+        clip-path:polygon(0 0,100% 0,100% 38%,0 38%);
+        transform:translate(0.02em,0.018em);
+        text-shadow: -0.06em -0.03em 0 var(--g2), 0.03em 0 0 var(--g1), 0 -0.06em 0 var(--g3);}
+  10.2%{opacity:0; transform:none;}
+  34.3%{opacity:.9; color:var(--g3);
+        clip-path:polygon(0 58%,100% 20%,100% 100%,0 80%);
+        transform:translate(-0.018em,0.02em);}
+  35.1%{opacity:0;}
+  62.2%{opacity:.88; color:var(--g1);
+        clip-path:polygon(0 12%,100% 12%,100% 22%,0 22%);
+        transform:translate(0.022em,-0.014em);}
+  63.1%{opacity:0;}
+  84.2%{opacity:.88; color:var(--g2);
+        clip-path:polygon(0 74%,100% 74%,100% 96%,0 96%);
+        transform:translate(-0.014em,0.018em);}
+  85.1%{opacity:0;}
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion:reduce){
+  .section.works .glitch-ambient,
+  .section.works .glitch-ambient::before,
+  .section.works .glitch-ambient::after{ animation:none !important; }
+}
+
+
+/* My Works -> trắng */
+.section.works h1.glitch-ambient{
+  color:#fff !important;
+  -webkit-text-fill-color:#fff; /* phòng khi có clip text */
+}
+
+/* Fireflies layer (nền) */
+.bg-fireflies{
+  position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
+}
+
+/* đảm bảo nội dung nằm trên fireflies */
+.section.works{ position:relative; z-index:1; }
+
+/* Mỗi đom đóm: wrapper trôi ngang + hạt phát sáng nhịp nhàng */
+.firefly{ position:absolute; animation:ff-drift var(--dx-t,9s) ease-in-out infinite alternate; }
+.firefly i{
+  position:absolute; left:0; top:0;
+  width:var(--size,6px); height:var(--size,6px); border-radius:50%;
+  /* vàng ấm, glow */
+  background: radial-gradient(circle, #fff6c7 0%, rgba(255,240,150,.85) 40%, rgba(255,230,120,.2) 70%, transparent 80%);
+  box-shadow: 0 0 10px rgba(255,240,160,.9), 0 0 26px rgba(255,240,160,.45);
+  mix-blend-mode: screen;
+  filter: blur(var(--blur,.6px));
+  opacity:.85;
+  animation:
+    ff-float var(--dy-t,5s) ease-in-out infinite alternate,
+    ff-glow  var(--g-t,2.4s) ease-in-out infinite;
+}
+
+@keyframes ff-drift { from{ transform:translateX(0) } to{ transform:translateX(var(--dx,48px)) } }
+@keyframes ff-float { from{ transform:translateY(0) } to{ transform:translateY(var(--dy,-22px)) } }
+@keyframes ff-glow  { 0%,100%{ opacity:.55; filter:blur(calc(var(--blur,.6px) + .3px)) }
+                      50%   { opacity:1;   filter:blur(var(--blur,.6px)) } }

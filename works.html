@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Works — Phan Ngọc Hà</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="nav.css" />
+</head>
+<body>
+  <!-- NAV cố định -->
+  <div class="menu-buttons">
+    <a href="index.html" class="btn">Homepage</a>
+    <a href="about.html" class="btn">About</a>
+    <a href="works.html" class="btn">Works</a>
+    <a href="contact.html" class="btn">Contact</a>
+  </div>
+
+  <!-- Fireflies nền (nửa dưới) -->
+  <div class="bg-fireflies" id="bg-fireflies" aria-hidden="true"></div>
+
+  <main class="section works">
+    <h1 class="glitch-ambient" data-text="My Works">My Works</h1>
+
+    <!-- ===== Illustrations (auto-scroll strip) ===== -->
+    <section class="works-section" aria-labelledby="illust-title">
+      <h2 id="illust-title">Illustrations</h2>
+
+      <div class="strip-viewport" id="illust-strip"
+           data-magnet="220" data-speed="60" data-speed-mobile="28">
+        <div class="strip-track">
+          <div class="strip-set">
+            <figure class="tile"><img class="tile__media" src="works/illustrate1.png" alt="Illustration 1" loading="lazy"></figure>
+            <figure class="tile"><img class="tile__media" src="works/illustrate2.png" alt="Illustration 2" loading="lazy"></figure>
+            <figure class="tile"><img class="tile__media" src="works/illustrate3.png" alt="Illustration 3" loading="lazy"></figure>
+            <figure class="tile"><img class="tile__media" src="works/illustrate4.png" alt="Illustration 4" loading="lazy"></figure>
+            <figure class="tile"><img class="tile__media" src="works/illustrate5.png" alt="Illustration 5" loading="lazy"></figure>
+            <figure class="tile"><img class="tile__media" src="works/illustrate6.png" alt="Illustration 6" loading="lazy"></figure>
+            <figure class="tile"><img class="tile__media" src="works/illustrate7.png" alt="Illustration 7" loading="lazy"></figure>
+            <figure class="tile"><img class="tile__media" src="works/illustrate8.png" alt="Illustration 8" loading="lazy"></figure>
+          </div>
+        </div>
+        <div class="strip-fade left"></div>
+        <div class="strip-fade right"></div>
+      </div>
+
+      <!-- Lightbox -->
+      <div id="lightbox" class="lightbox" hidden>
+        <button class="lightbox__close" aria-label="Close">✕</button>
+        <div class="lightbox__content"></div>
+      </div>
+    </section>
+
+    <!-- ===== Motion / Video ===== -->
+    <section class="works-section" aria-labelledby="motion-title">
+      <h2 id="motion-title">Motion / Video</h2>
+      <div class="works-grid">
+        <figure class="work-card">
+          <video controls preload="metadata" playsinline poster="works/thumbnail.png">
+            <source src="works/motion-graphic-video.mp4" type="video/mp4">
+          </video>
+          <figcaption>Motion Graphic</figcaption>
+        </figure>
+
+        <figure class="work-card">
+          <video autoplay loop muted playsinline preload="metadata">
+            <source src="works/poster.mp4" type="video/mp4">
+          </video>
+          <figcaption>Poster</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <!-- (gắn năm nếu có phần tử #year; nếu không thì bỏ qua) -->
+  <script>
+    (function(){
+      const y = document.getElementById('year');
+      if (y) y.textContent = new Date().getFullYear();
+    })();
+  </script>
+
+  <!-- Strip + Lightbox -->
+  <script>
+  (() => {
+    // ====== Strip (loop + magnet + drag) ======
+    const viewport = document.getElementById('illust-strip');
+    if (!viewport) return;
+
+    const track    = viewport.querySelector('.strip-track');
+    const baseSet  = track.querySelector('.strip-set');
+
+    const getBaseSpeed = () => {
+      const s  = +(viewport.dataset.speed || 40);
+      const sm = +(viewport.dataset.speedMobile || s);
+      const isMobile = window.matchMedia('(pointer: coarse), (max-width: 768px)').matches;
+      return isMobile ? sm : s;
+    };
+    let BASE_SPEED = getBaseSpeed();
+
+    const MAGNET_RADIUS = +(viewport.dataset.magnet || 420);
+    const PULL_MAX = 60, SCALE_MAX = 0.06;
+
+    let speed = BASE_SPEED;
+
+    let baseSetWidth = 0;
+    let offset = 0;
+    let dragging = false, lastX = 0, didDrag = false, activeMagnet = null;
+
+    const hoverCapable = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    function tagIdx(setEl){
+      setEl.querySelectorAll('.tile__media').forEach((img,i)=>{ img.dataset.idx = i; });
+    }
+
+    let gallery = [];
+    function collectGallery(){
+      const centerImgs = track.querySelectorAll('.strip-set:nth-child(2) .tile__media');
+      gallery = Array.from(centerImgs).map(img => ({ src: img.getAttribute('src'), alt: img.alt || '' }));
+    }
+
+    function build(){
+      track.innerHTML = '';
+      const pre  = baseSet.cloneNode(true);
+      const mid  = baseSet;
+      const post = baseSet.cloneNode(true);
+      tagIdx(pre); tagIdx(mid); tagIdx(post);
+      track.appendChild(pre); track.appendChild(mid); track.appendChild(post);
+      baseSetWidth = mid.scrollWidth;
+      collectGallery();
+      updateTransform();
+    }
+
+    function normalize(){
+      if (baseSetWidth <= 0) return;
+      offset = ((offset % baseSetWidth) + baseSetWidth) % baseSetWidth;
+    }
+    function updateTransform(){
+      track.style.transform = `translate3d(${offset - baseSetWidth}px,0,0)`;
+    }
+
+    function loop(ts){
+      if(!loop.t) loop.t = ts;
+      const dt = (ts - loop.t) / 1000; loop.t = ts;
+      if(!dragging){
+        offset += speed * dt;
+        normalize(); updateTransform();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function resetMagnet(el){ if(!el) return; el.style.transform=''; el.style.filter=''; }
+
+    function magnetMove(e){
+      if(dragging || !hoverCapable) return;
+      const rectV = viewport.getBoundingClientRect();
+      let nearest=null, minD=Infinity, dx0=0, dy0=0;
+
+      viewport.querySelectorAll('.tile__media').forEach(img=>{
+        const r = img.getBoundingClientRect();
+        if (r.right < rectV.left-80 || r.left > rectV.right+80) return;
+        const cx=r.left+r.width/2, cy=r.top+r.height/2;
+        const dx=e.clientX-cx, dy=e.clientY-cy;
+        const d=Math.hypot(dx,dy);
+        if(d<minD){ minD=d; nearest=img; dx0=dx; dy0=dy; }
+      });
+
+      if(nearest && minD < MAGNET_RADIUS){
+        if(activeMagnet && activeMagnet!==nearest) resetMagnet(activeMagnet);
+        const k = 1 - (minD / MAGNET_RADIUS);
+        const pullX = Math.max(Math.min(dx0*0.6*k, PULL_MAX), -PULL_MAX);
+        const pullY = Math.max(Math.min(dy0*0.6*k, PULL_MAX), -PULL_MAX);
+        nearest.style.transform = `translate3d(${pullX}px,${pullY}px,0) scale(${1+SCALE_MAX*k})`;
+        nearest.style.filter = 'saturate(1.2) brightness(1.07)';
+        activeMagnet = nearest;
+      } else {
+        resetMagnet(activeMagnet); activeMagnet = null;
+      }
+    }
+
+    function onPointerDown(e){
+      dragging = true; didDrag = false; lastX = e.clientX; speed = 0;
+      viewport.setPointerCapture?.(e.pointerId);
+      resetMagnet(activeMagnet); activeMagnet = null;
+    }
+    function onPointerMove(e){
+      if(!dragging){ magnetMove(e); return; }
+      const dx = e.clientX - lastX; lastX = e.clientX;
+      if(Math.abs(dx) > 2) didDrag = true;
+      offset += dx; normalize(); updateTransform();
+      e.preventDefault();
+    }
+    function endDrag(){ dragging = false; speed = BASE_SPEED; }
+
+    window.addEventListener('load', ()=>{ build(); requestAnimationFrame(loop); });
+    function refreshSpeed(){
+      BASE_SPEED = getBaseSpeed();
+      if (!dragging) speed = BASE_SPEED;
+    }
+    window.addEventListener('resize', ()=>{ build(); normalize(); updateTransform(); refreshSpeed(); });
+    window.addEventListener('orientationchange', refreshSpeed);
+
+    viewport.addEventListener('dragstart', e=>e.preventDefault());
+    viewport.addEventListener('pointerdown', onPointerDown);
+    viewport.addEventListener('pointermove', onPointerMove);
+    viewport.addEventListener('pointerup', endDrag);
+    viewport.addEventListener('pointercancel', endDrag);
+    viewport.addEventListener('pointerleave', ()=>{ resetMagnet(activeMagnet); activeMagnet=null; });
+
+    // ====== Lightbox (ảnh + video) ======
+    const lb  = document.getElementById('lightbox');
+    const lbC = lb.querySelector('.lightbox__content');
+    const lbX = lb.querySelector('.lightbox__close');
+
+    let current = 0;
+    let lbDragging=false, lbStartX=0, lbDX=0;
+
+    function renderLBByIndex(i){
+      current = (i + gallery.length) % gallery.length;
+      lbC.innerHTML='';
+      const img = new Image();
+      img.src = gallery[current].src;
+      img.alt = gallery[current].alt || '';
+      img.draggable = false;
+      lbC.appendChild(img);
+    }
+    function openLBByIndex(i){ renderLBByIndex(i); lb.hidden = false; document.body.style.overflow = 'hidden'; }
+    function closeLB(){ lb.hidden = true; lbC.innerHTML=''; document.body.style.overflow=''; }
+
+    // click ảnh mở lightbox
+    track.addEventListener('click', (e)=>{
+      const img = e.target.closest('.tile__media');
+      if (!img) return;
+      const idx = Number(img.dataset.idx||0);
+      openLBByIndex(idx);
+    });
+
+    // click video trong grid -> mở trong lightbox
+    document.querySelectorAll('.works-grid video').forEach(v=>{
+      v.addEventListener('click', ()=>{
+        lbC.innerHTML='';
+        const vv=document.createElement('video');
+        vv.controls=true; vv.autoplay=true; vv.loop=v.loop||false; vv.playsInline=true; vv.muted=false;
+        const src = v.currentSrc || (v.querySelector('source') && v.querySelector('source').src);
+        if (src){ const s=document.createElement('source'); s.src=src; s.type='video/mp4'; vv.appendChild(s); }
+        const poster = v.getAttribute('poster');
+        if (poster) vv.setAttribute('poster', poster);
+        lbC.appendChild(vv);
+        lb.hidden=false; document.body.style.overflow='hidden';
+      });
+    });
+
+    lbX.addEventListener('click', closeLB);
+    lb.addEventListener('click', e=>{ if(e.target===lb) closeLB(); });
+    window.addEventListener('keydown', e=>{
+      if(lb.hidden) return;
+      if(e.key==='Escape') closeLB();
+      if(e.key==='ArrowRight') renderLBByIndex(current+1);
+      if(e.key==='ArrowLeft')  renderLBByIndex(current-1);
+    });
+
+    function getClientX(ev){
+      if (ev.clientX != null) return ev.clientX;
+      if (ev.touches && ev.touches[0]) return ev.touches[0].clientX;
+      if (ev.changedTouches && ev.changedTouches[0]) return ev.changedTouches[0].clientX;
+      return 0;
+    }
+    function lbStart(ev){
+      const el = lbC.querySelector('img');
+      if(!el) return;
+      lbDragging=true; lbStartX=getClientX(ev); lbDX=0;
+      el.style.transition='none';
+      lb.classList.add('dragging');
+      if (lbC.setPointerCapture && ev.pointerId!=null) lbC.setPointerCapture(ev.pointerId);
+      if (ev.cancelable) ev.preventDefault();
+    }
+    function lbMove(ev){
+      if(!lbDragging) return;
+      const el = lbC.querySelector('img'); if(!el) return;
+      lbDX = getClientX(ev) - lbStartX;
+      el.style.transform = `translate3d(${lbDX}px,0,0)`;
+      if (ev.cancelable) ev.preventDefault();
+    }
+    function lbEnd(){
+      if(!lbDragging) return;
+      const el = lbC.querySelector('img'); if(!el){ lbDragging=false; lb.classList.remove('dragging'); return; }
+      el.style.transition='transform .18s ease';
+      const THRESH = 80;
+      if(lbDX > THRESH){
+        el.style.transform='translate3d(120vw,0,0)';
+        setTimeout(()=>{ renderLBByIndex(current-1); }, 180);
+      }else if(lbDX < -THRESH){
+        el.style.transform='translate3d(-120vw,0,0)';
+        setTimeout(()=>{ renderLBByIndex(current+1); }, 180);
+      }else{
+        el.style.transform='translate3d(0,0,0)';
+      }
+      lbDragging=false; lb.classList.remove('dragging');
+    }
+
+    if ('PointerEvent' in window){
+      lbC.addEventListener('pointerdown', lbStart, {passive:false});
+      lbC.addEventListener('pointermove', lbMove,   {passive:false});
+      lbC.addEventListener('pointerup', lbEnd);
+      lbC.addEventListener('pointercancel', lbEnd);
+    }else{
+      lbC.addEventListener('mousedown', lbStart);
+      window.addEventListener('mousemove', lbMove);
+      window.addEventListener('mouseup', lbEnd);
+      lbC.addEventListener('touchstart', lbStart, {passive:false});
+      lbC.addEventListener('touchmove',  lbMove,  {passive:false});
+      lbC.addEventListener('touchend',   lbEnd);
+      lbC.addEventListener('touchcancel',lbEnd);
+    }
+  })();
+  </script>
+
+  <!-- Fireflies -->
+  <script>
+  (() => {
+    const layer = document.getElementById('bg-fireflies');
+    if (!layer) return;
+
+    const isMobile = matchMedia('(max-width:820px)').matches;
+    const count = isMobile ? 8 : 12;
+    const rnd = (a,b)=> a + Math.random()*(b-a);
+    const sign = ()=> Math.random()<0.5 ? -1 : 1;
+
+    const frag = document.createDocumentFragment();
+    for(let i=0;i<count;i++){
+      const wrap = document.createElement('div');
+      wrap.className = 'firefly';
+      wrap.style.left = rnd(2,98) + 'vw';
+      wrap.style.top  = rnd(60,96) + 'vh';
+      wrap.style.setProperty('--dx',  (sign()*rnd(28,70)) + 'px');
+      wrap.style.setProperty('--dy',  (-rnd(16,34)) + 'px');
+      wrap.style.setProperty('--dx-t', rnd(7,11).toFixed(2) + 's');
+
+      const dot = document.createElement('i');
+      dot.style.setProperty('--size', rnd(4,7).toFixed(1) + 'px');
+      dot.style.setProperty('--blur', rnd(.4,1.1).toFixed(2) + 'px');
+      dot.style.setProperty('--dy-t', rnd(3.6,5.8).toFixed(2) + 's');
+      dot.style.setProperty('--g-t',  rnd(1.8,3.2).toFixed(2) + 's');
+
+      wrap.style.animationDelay = (-rnd(0,6)).toFixed(2) + 's';
+      dot.style.animationDelay  = (-rnd(0,2)).toFixed(2) + 's';
+
+      wrap.appendChild(dot);
+      frag.appendChild(wrap);
+    }
+    layer.appendChild(frag);
+  })();
+  </script>
+
+  <!-- Đánh dấu nav đang active -->
+  <script>
+  (() => {
+    const nav = document.querySelector('.menu-buttons');
+    if (!nav) return;
+    const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    nav.querySelectorAll('a.btn').forEach(a=>{
+      const href = (a.getAttribute('href')||'').toLowerCase();
+      if (href.endsWith(here)) a.setAttribute('aria-current','page');
+    });
+  })();
+  </script>
+</body>
+</html>

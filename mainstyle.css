@@ -1,0 +1,396 @@
+/* =======================
+   ABOUT — compact (trimmed)
+   ======================= */
+
+/* Base theme */
+:root{ --bg:#050507; --text:#f3f5ff; }
+html,body{ height:100%; }
+body{ background:var(--bg); color:var(--text); }
+
+/* ============ FONTS (local) ============ */
+/* ContourGenerator (display) */
+@font-face{
+  font-family:"Contour";
+  src:
+    url("fonts/ContourGenerator.woff2") format("woff2"),
+    url("fonts/ContourGenerator.otf") format("opentype");
+  font-weight:400; font-style:normal; font-display:swap;
+}
+
+/* Space Grotesk Variable (UI/body) */
+@font-face{
+  font-family:"Space Grotesk Variable";
+  src:
+    url("fonts/SpaceGrotesk-VariableFont_wght.woff2") format("woff2-variations"),
+    url("fonts/SpaceGrotesk-VariableFont_wght.woff2") format("woff2");
+  font-weight:300 800; /* trục wght */
+  font-style:normal; font-display:swap;
+}
+
+/* ============ TOKENS ============ */
+:root{
+  --font-display: "Contour", "Space Grotesk Variable", system-ui, -apple-system, Segoe UI, sans-serif;
+  --font-ui:      "Space Grotesk Variable", system-ui, -apple-system, Segoe UI, sans-serif;
+}
+
+/* Toàn site mặc định dùng Space Grotesk Variable */
+html, body{
+  font-family: var(--font-ui);
+  font-optical-sizing: auto;     /* đẹp hơn với variable fonts */
+  font-weight: 450;              /* mid-weight mặc định, đổi tùy trang */
+}
+
+/* ============ ÁP DỤNG DISPLAY (Contour) ============ */
+/* Tiêu đề lớn các trang */
+.section.about h1,
+.section.works h1,
+.section.contact h1,
+.glitch-title,
+.glitch-ambient{
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: .02em;
+}
+
+/* (tuỳ chọn) tiêu đề mục con nếu muốn kiểu display đồng bộ */
+.works-section h2{
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: .04em;
+}
+
+/* Mọi phần còn lại tự dùng var(--font-ui) từ body */
+
+/* Shell + palette */
+.section.about{
+  --muted:rgba(255,255,255,.7);
+  --card:rgba(255,255,255,.04);
+  --border:rgba(255,255,255,.12);
+    --accent-pink:#ff8ad6; --accent-cyan:#86e7ff; --accent-gold:#ffd166;
+  max-width:1120px; margin:0 auto; padding:64px 20px 88px; position:relative;
+}
+
+.section.about{ position:relative; overflow-x:clip; } /* hoặc overflow:hidden */
+
+.section.about h1{
+  font-size:clamp(28px,3.5vw,44px); margin:0 0 10px; letter-spacing:.01em;
+  background:linear-gradient(90deg,var(--accent-pink),var(--accent-cyan),var(--accent-gold));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 0 8px color-mix(in oklab,var(--accent-pink),transparent 75%));
+}
+
+/* Layout */
+.about-inner{ display:grid; grid-template-columns:minmax(280px,1fr) minmax(280px,420px); gap:28px; align-items:start; margin-top:24px; }
+@media (max-width:820px){
+  .about-inner{ grid-template-columns:1fr; }
+  .about-portrait{ max-width:320px; margin-inline:auto; }
+}
+@media (max-width:480px){ .about-portrait{ max-width:260px; } }
+
+/* Text */
+.about-content .lede{ font-size:clamp(16px,2.2vw,18px); color:#fff; margin:0 0 10px; }
+.about-content p{ color:var(--muted); line-height:1.7; margin:0 0 14px; }
+.about-facts{ display:flex; flex-wrap:wrap; gap:10px; margin:10px 0 16px; padding:0; list-style:none; position:relative; overflow:visible; }
+.about-facts li{
+  padding:8px 12px; border:1px solid var(--border); border-radius:999px;
+  background:linear-gradient(180deg,var(--card),transparent 140%); font-size:.92rem; color:var(--muted);
+  box-shadow:0 0 0 1px rgba(255,255,255,.02) inset, 0 10px 22px rgba(0,0,0,.25);
+}
+.tagline{ margin-top:6px; font-weight:700; letter-spacing:.02em; color:#fff;
+  text-shadow:0 0 18px color-mix(in oklab,var(--accent-cyan),transparent 85%); }
+
+/* Portrait + glow */
+.about-portrait{ position:relative; margin:0; border-radius:16px; overflow:hidden; }
+.about-portrait::before{
+  content:""; position:absolute; inset:-2% -4% -6% -4%;
+  background:
+    radial-gradient(50% 60% at 60% 10%, color-mix(in oklab,var(--accent-cyan),transparent 85%) 0%, transparent 70%),
+    radial-gradient(50% 55% at 20% 90%, color-mix(in oklab,var(--accent-pink),transparent 85%) 0%, transparent 70%);
+  filter:blur(26px); opacity:.9; z-index:-1;
+}
+.about-portrait img{
+  display:block; width:100%; height:auto; border-radius:inherit; background:#0b0b0f;
+  box-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 18px 40px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08) inset;
+}
+
+/* Portrait glitch */
+.about-portrait.glitch .glitch__layers{ position:absolute; inset:0; z-index:2; border-radius:inherit; pointer-events:none; }
+.about-portrait.glitch .glitch__layer{
+  position:absolute; inset:0; border-radius:inherit; background:center/cover no-repeat;
+  mix-blend-mode:screen; opacity:.35; filter:contrast(1.05) saturate(1.15); animation-play-state:paused;
+}
+.about-portrait.glitch .glitch__layer:nth-child(1){ transform:translateX(-5%); animation:glitch-anim-1 2s infinite linear alternate; filter:hue-rotate(-18deg) saturate(1.4); }
+.about-portrait.glitch .glitch__layer:nth-child(2){ transform:translateX(3%) translateY(3%); animation:glitch-anim-2 2.3s -.8s infinite linear alternate; filter:hue-rotate(200deg) saturate(1.4); }
+.about-portrait.glitch .glitch__layer:nth-child(3){ transform:translateX(5%); animation:glitch-anim-flash 1s infinite linear; opacity:.22; }
+.about-portrait.glitch:hover .glitch__layer{ animation-play-state:running; }
+@media (pointer:coarse){ .about-portrait.glitch .glitch__layer{ animation-play-state:running; opacity:.28; } }
+
+/* Glitch keyframes (img layers) */
+@keyframes glitch-anim-1{
+  0%{clip-path:polygon(0 0%,100% 0%,100% 5%,0 5%);} 10%{clip-path:polygon(0 15%,100% 15%,100% 15%,0 15%);}
+  20%{clip-path:polygon(0 10%,100% 10%,100% 20%,0 20%);} 30%{clip-path:polygon(0 1%,100% 1%,100% 2%,0 2%);}
+  40%{clip-path:polygon(0 35%,100% 35%,100% 35%,0 35%);} 50%{clip-path:polygon(0 45%,100% 45%,100% 46%,0 46%);}
+  60%{clip-path:polygon(0 50%,100% 50%,100% 70%,0 70%);} 70%{clip-path:polygon(0 70%,100% 70%,100% 70%,0 70%);}
+  80%{clip-path:polygon(0 80%,100% 80%,100% 80%,0 80%);} 90%{clip-path:polygon(0 50%,100% 50%,100% 55%,0 55%);}
+  100%{clip-path:polygon(0 60%,100% 60%,100% 70%,0 70%);}
+}
+@keyframes glitch-anim-2{
+  0%{clip-path:polygon(0 15%,100% 15%,100% 30%,0 30%);} 15%{clip-path:polygon(0 3%,100% 3%,100% 3%,0 3%);}
+  25%{clip-path:polygon(0 8%,100% 8%,100% 20%,0 20%);} 30%{clip-path:polygon(0 20%,100% 20%,100% 20%,0 20%);}
+  45%{clip-path:polygon(0 45%,100% 45%,100% 45%,0 45%);} 50%{clip-path:polygon(0 50%,100% 50%,100% 57%,0 57%);}
+  65%{clip-path:polygon(0 60%,100% 60%,100% 60%,0 60%);} 75%{clip-path:polygon(0 80%,100% 80%,100% 80%,0 80%);}
+  80%{clip-path:polygon(0 40%,100% 40%,100% 60%,0 60%);} 95%{clip-path:polygon(0 45%,100% 45%,100% 60%,0 60%);}
+  100%{clip-path:polygon(0 11%,100% 11%,100% 15%,0 15%);}
+}
+@keyframes glitch-anim-flash{ 0%{opacity:.22;} 30%,100%{opacity:0;} }
+
+/* Background floating icons */
+.bg-icons{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.menu-buttons, .section, .site-footer{ position:relative; z-index:1; }
+.bg-icon{
+  position:absolute; top:0; left:0; width:var(--size,56px); height:var(--size,56px);
+  background:var(--img) center/contain no-repeat;
+  transform:translate3d(0,110vh,0); animation:rise var(--dur,12s) linear forwards;
+  opacity:.55; pointer-events:auto; filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));
+}
+@keyframes rise{
+  0%{ transform:translate3d(0,110vh,0) scale(.9); opacity:0; }
+  10%{ opacity:.75; }
+  16%{ transform:translate3d(0,92vh,0) scale(1.12); }
+  22%{ transform:translate3d(0,82vh,0) scale(1); }
+  100%{ transform:translate3d(var(--drift,0px),-20vh,0); opacity:0; }
+}
+.bg-icon:hover{ animation-play-state:paused; z-index:2; }
+.bg-icon::before,.bg-icon::after{
+  content:""; position:absolute; inset:0; background:inherit; mix-blend-mode:screen; opacity:0; pointer-events:none;
+}
+.bg-icon:hover::before{ opacity:.75; filter:hue-rotate(-18deg) saturate(2) brightness(1.05); animation:jitterA .08s steps(1,end) infinite, flash 1.3s linear infinite; }
+.bg-icon:hover::after { opacity:.75; filter:hue-rotate(200deg) saturate(2) brightness(1.05); animation:jitterB .085s steps(1,end) infinite, flash 1.3s linear infinite reverse; }
+@keyframes jitterA{ 0%{transform:translate3d( 2px,-1px,0);}25%{transform:translate3d(-3px,1px,0);}50%{transform:translate3d(3px,0,0);}75%{transform:translate3d(-2px,-2px,0);}100%{transform:translate3d(0,0,0);} }
+@keyframes jitterB{ 0%{transform:translate3d(-2px,1px,0);}25%{transform:translate3d(3px,0,0);}50%{transform:translate3d(-3px,-1px,0);}75%{transform:translate3d(2px,2px,0);}100%{transform:translate3d(0,0,0);} }
+@keyframes flash{ 0%{opacity:.85;} 30%,100%{opacity:0;} }
+@media (max-width:520px){ .bg-icon{ width:calc(var(--size,56px)*.85); height:calc(var(--size,56px)*.85); } }
+
+/* Facts: tilt & fall */
+.about-facts{ --fall-wait:12s; }
+.about-facts li{
+  --fall-dur:60s; --fall-delay:0s; --tilt:30deg; --drift:24px;
+  transform-origin:50% -80px;
+  animation: tilt-fall var(--fall-dur) linear 1 both;
+  animation-delay:calc(var(--fall-wait,0s) + var(--fall-delay,0s));
+  opacity:0; visibility:hidden; filter:blur(8px); transition:opacity .65s ease, filter .65s ease;
+}
+.about-facts li.fact-show{ opacity:1; visibility:visible; filter:blur(0); }
+.about-facts li:nth-child(1){ --fall-dur:86s;  --tilt:18deg; --drift:-22px; --fall-delay:1s; }
+.about-facts li:nth-child(2){ --fall-dur:102s; --tilt:26deg; --drift: 36px; --fall-delay:8s; }
+.about-facts li:nth-child(3){ --fall-dur:90s;  --tilt:22deg; --drift:-28px; --fall-delay:16s; }
+.about-facts li:nth-child(4){ --fall-dur:108s; --tilt:32deg; --drift: 48px; --fall-delay:5s; }
+@keyframes tilt-fall{
+  0%{opacity:1; transform:translate3d(0,0,0) rotate(0deg);}
+  15%{transform:translate3d(calc(var(--drift)*.08),6vh,0)  rotate(calc(var(--tilt)*.25));}
+  35%{transform:translate3d(calc(var(--drift)*.25),18vh,0) rotate(calc(var(--tilt)*.55));}
+  55%{transform:translate3d(calc(var(--drift)*.55),38vh,0) rotate(calc(var(--tilt)*.8));}
+  75%{transform:translate3d(calc(var(--drift)*.8), 65vh,0) rotate(calc(var(--tilt)*.95));}
+  100%{opacity:0; transform:translate3d(var(--drift),140vh,0) rotate(var(--tilt));}
+}
+@media (max-width:768px){
+  .about-facts{ --fall-wait:15s; }
+  .about-facts li{ --fall-dur:90s; }
+  .about-facts li:nth-child(1){ --fall-dur:129s; }
+  .about-facts li:nth-child(2){ --fall-dur:153s; }
+  .about-facts li:nth-child(3){ --fall-dur:135s; }
+  .about-facts li:nth-child(4){ --fall-dur:162s; }
+}
+
+/* Reveal + typing */
+.section.about .reveal-item{
+  opacity:0; transform:translateY(14px); filter:blur(8px);
+  transition:opacity .65s ease, transform .65s cubic-bezier(.22,1,.36,1), filter .65s ease;
+  transition-delay:var(--reveal-delay,0ms); will-change:transform,opacity,filter;
+}
+.section.about .reveal-item.is-inview{ opacity:1; transform:none; filter:none; }
+.about-content .lede, .about-content p:not(.lede), .about-content .tagline{ color:transparent; }
+.typing-caret, .typed-done{ color:inherit !important; }
+.typing-caret::after{
+  content:""; display:inline-block; width:1px; height:1em; background:currentColor; margin-left:.06em;
+  animation:typing-blink 1s steps(1,end) infinite; vertical-align:-0.15em;
+}
+@keyframes typing-blink{ 0%,49%{opacity:1} 50%,100%{opacity:0} }
+
+/* ===== Page transitions (kept faster) ===== */
+.page-transition{
+  position:fixed; inset:0; z-index:9999; pointer-events:none;
+  background:
+    radial-gradient(120% 120% at 50% 80%, color-mix(in oklab,var(--accent-pink),transparent 88%) 0%, transparent 55%),
+    radial-gradient(120% 120% at 50% 20%, color-mix(in oklab,var(--accent-cyan),transparent 90%) 0%, transparent 60%),
+    var(--bg);
+  opacity:0;
+}
+body.page-enter        .page-transition{ opacity:1; }
+body.page-enter-active .page-transition{ animation: pt-out .28s cubic-bezier(.25,.9,.3,1) forwards; }
+body.page-leave .page-transition{ animation: pt-in .20s ease-out forwards; }
+@keyframes pt-out { from{opacity:1} to{opacity:0} }
+@keyframes pt-in  { from{opacity:0} to{opacity:1} }
+
+/* Stagger: h1 → content → portrait (faster) */
+.section.about h1, .section.about .about-content, .section.about .about-portrait{
+  opacity:0; transform:translateY(10px); filter:blur(8px);
+  transition: opacity .45s ease, transform .45s cubic-bezier(.22,1,.36,1), filter .45s ease;
+}
+body.page-enter-done .section.about h1{ opacity:1; transform:none; filter:none; transition-delay:30ms; }
+body.page-enter-done .section.about .about-content{ opacity:1; transform:none; filter:none; transition-delay:80ms; }
+body.page-enter-done .section.about .about-portrait{ opacity:1; transform:none; filter:none; transition-delay:120ms; }
+
+/* ===== About title — hover glitch (custom, single version) ===== */
+.section.about .glitch-title{
+  position:relative;
+  --g1: var(--accent-pink);
+  --g2: var(--accent-cyan);
+  --g3: var(--accent-gold);
+}
+.section.about .glitch-title::before,
+.section.about .glitch-title::after{
+  content:attr(data-text); position:absolute; inset:0; opacity:.8; pointer-events:none;
+}
+.section.about .glitch-title:hover{
+  text-shadow: 0.06em 0 0 var(--g1), -0.03em -0.06em 0 var(--g2), 0.03em 0.06em 0 var(--g3);
+  color: color-mix(in oklab, var(--g2), transparent 80%);
+}
+.section.about .glitch-title:hover::before{
+  animation: about-glitch 680ms infinite;
+  clip-path: polygon(0 0,100% 0,100% 52%,0 52%);
+  transform: translate(-0.03em,-0.015em);
+}
+.section.about .glitch-title:hover::after{
+  animation: about-glitch 410ms infinite reverse;
+  clip-path: polygon(0 64%,100% 24%,100% 100%,0 74%);
+  transform: translate(0.015em,0.03em);
+}
+@keyframes about-glitch{
+  0%{   color: color-mix(in oklab,var(--g1),transparent 80%);
+        text-shadow: 0.06em 0 0 var(--g1), -0.03em -0.06em 0 var(--g2), 0.03em 0.06em 0 var(--g3); }
+  15%{  color: var(--g3);
+        text-shadow: -0.06em -0.03em 0 var(--g1), 0.03em -0.03em 0 var(--g2), -0.06em -0.06em 0 var(--g3); }
+  50%{  text-shadow: 0.03em 0.06em 0 var(--g1), -0.03em 0.06em 0 var(--g2), 0 -0.06em 0 var(--g3); }
+  100%{ color: var(--g2);
+        text-shadow: -0.03em 0 0 var(--g1), -0.03em -0.03em 0 var(--g2), -0.03em -0.06em 0 var(--g3); }
+}
+
+/* ===== Reduced motion: gộp tất cả vào 1 block ===== */
+@media (prefers-reduced-motion:reduce){
+  .about-portrait.glitch .glitch__layer{ animation:none !important; opacity:.15; }
+  .bg-icon{ animation-duration:0s; opacity:.2; }
+  .bg-icon:hover::before,.bg-icon:hover::after{ animation:none; }
+  .section.about .reveal-item,
+  .section.about h1, .section.about .about-content, .section.about .about-portrait{
+    opacity:1 !important; transform:none !important; filter:none !important; transition:none !important;
+  }
+  .about-facts li{ animation:none; opacity:1 !important; visibility:visible !important; }
+  .page-transition{ display:none; }
+  .section.about .glitch-title:hover::before,
+  .section.about .glitch-title:hover::after{ animation:none !important; }
+}
+/* ===== Top hero (about.png) ===== */
+/* ===== Top hero (about.png) — FINAL, deduped ===== */
+/* About hero: hiển thị được trên mobile */
+/* ===== About hero — top of page (desktop fit, mobile crop) ===== */
+.about-hero{
+  position: fixed; top:0; left:0; right:0;
+  width:100%; height:100vh; height:100svh; height:100dvh;
+  pointer-events:none;
+  z-index:0; /* cùng lớp với .bg-sky & .bg-icons; thứ tự DOM quyết định lớp nào đè */
+  background: url("bg/about.png") center top / contain no-repeat, var(--bg);
+}
+.about-hero::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background: linear-gradient(to bottom, rgba(5,5,7,.35) 0%, rgba(5,5,7,0) 35%, rgba(5,5,7,.6) 100%);
+}
+@media (max-width:820px){
+  .about-hero{ background-position:center center; background-size:cover; } /* crop nhẹ */
+}
+
+/* ===== Starry sky (glowy + blur, vùng phía trên) ===== */
+/* ===== Starry sky (glowy stars + custom comets) ===== */
+.bg-sky{
+  position: fixed; inset: 0; overflow: hidden;
+  pointer-events: none; z-index: 0;
+}
+
+/* Twinkle stars: màu + glowy, random blur */
+/* ===== Stars (warm goldy white, some blurred) ===== */
+.bg-sky .star{
+  position:absolute; width:var(--s,2px); height:var(--s,2px); border-radius:50%;
+  color: var(--c,#fff8da); /* trắng ngà vàng nhẹ */
+  background: radial-gradient(circle,
+    currentColor 0%,
+    color-mix(in oklab,currentColor,transparent 25%) 45%,
+    transparent 70%);
+  box-shadow:
+    0 0 8px  color-mix(in oklab,currentColor,transparent 20%),
+    0 0 16px color-mix(in oklab,currentColor,transparent 45%),
+    0 0 26px color-mix(in oklab,currentColor,transparent 65%);
+  filter: blur(var(--b,.2px)) saturate(1.15);
+  opacity:.9;
+  animation: twinkle var(--dur,2.5s) ease-in-out infinite;
+  animation-delay: var(--delay,0s);
+  will-change: opacity, transform, filter;
+}
+.bg-sky .star::after{
+  content:""; position:absolute; inset:-8px;
+  background: radial-gradient(circle, color-mix(in oklab,currentColor,transparent 35%), transparent 70%);
+  filter: blur(3px); opacity:.55;
+}
+@keyframes twinkle{
+  0%,100%{ opacity:.35; transform:scale(.9);  filter:blur(calc(var(--b,.2px) + .2px)) }
+  50%    { opacity:1;   transform:scale(1.22); filter:blur(var(--b,.2px)) }
+}
+
+/* ===== Comet (shooting star mới): có 2 đuôi, bay cong nhẹ, tới giữa hoặc xuyên màn ===== */
+.bg-sky .comet{
+  position:absolute; width:4px; height:4px; border-radius:50%;
+  color: var(--c,#fff8da);
+  background: currentColor;
+  box-shadow: 0 0 18px currentColor, 0 0 36px color-mix(in oklab,currentColor,transparent 45%);
+  transform: rotate(var(--ang,-24deg));
+  animation: comet-move var(--t,1.8s) cubic-bezier(.22,1,.36,1) forwards;
+  animation-delay: var(--delay,0s);
+  will-change: transform, opacity;
+}
+/* đuôi trong */
+.bg-sky .comet::before,
+.bg-sky .comet::after{
+  content:""; position:absolute; top:50%; left:-1px; transform:translateY(-50%);
+  height:2px; transform-origin:right; pointer-events:none;
+}
+.bg-sky .comet::before{
+  width:var(--len,240px);
+  background: linear-gradient(90deg, currentColor, transparent);
+  filter: blur(.6px); opacity:.95;
+  animation: comet-tail var(--t,1.8s) linear forwards;
+}
+/* đuôi ngoài (mềm hơn, dài hơn) */
+.bg-sky .comet::after{
+  width:calc(var(--len,240px) * 1.35);
+  background: linear-gradient(90deg, color-mix(in oklab,currentColor,white 20%), transparent);
+  filter: blur(1.2px); opacity:.75;
+  animation: comet-tail var(--t,1.8s) linear forwards;
+}
+
+/* quỹ đạo: dùng biến --dx (X theo vw) + --dy (Y theo vh) để đảm bảo tới giữa / xuyên màn */
+@keyframes comet-move{
+  0%   { opacity:0; transform: rotate(var(--ang)) translateX(0) translateY(0); }
+  10%  { opacity:1; }
+  55%  { transform: rotate(calc(var(--ang) + 3deg)) translateX(calc(var(--dx) * .55)) translateY(calc(var(--dy) * .55)); }
+  100% { opacity:0; transform: rotate(calc(var(--ang) + 6deg)) translateX(var(--dx)) translateY(var(--dy)); }
+}
+@keyframes comet-tail{
+  0%   { transform: translateY(-50%) scaleX(1);   opacity:.95; }
+  100% { transform: translateY(-50%) scaleX(.25); opacity:0;   }
+}
+.bg-sky .star{ display:none!important; }
+/* Nếu body không có hiệu ứng vào trang thì cứ hiện luôn */
+body:not(.page-enter) .section.about h1,
+body:not(.page-enter) .section.about .about-content,
+body:not(.page-enter) .section.about .about-portrait{
+  opacity:1 !important; transform:none !important; filter:none !important;
+}

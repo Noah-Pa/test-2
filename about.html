@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>About — Phan Ngọc Hà</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="mainstyle.css" />
+  <link rel="stylesheet" href="nav.css" />
+</head>
+<body>
+  <!-- NAV cố định -->
+  <div class="menu-buttons">
+    <a href="index.html" class="btn">Homepage</a>
+    <a href="about.html" class="btn">About</a>
+    <a href="works.html" class="btn">Works</a>
+    <a href="contact.html" class="btn">Contact</a>
+  </div>
+
+  <!-- Top hero background -->
+  <div class="about-hero" aria-hidden="true"></div>
+  <!-- Starry sky (decor background) -->
+  <div class="bg-sky" id="bg-sky" aria-hidden="true"></div>
+
+  <main class="section about">
+    <h1 class="glitch-title" data-text="About me">About me</h1>
+
+    <div class="about-inner">
+      <!-- Left: content -->
+      <div class="about-content">
+        <p class="lede">
+          I’m Phan Ngọc Hà (b. 2005) — a designer, illustrator, and 2D animation enthusiast studying Digital Media at RMIT. 
+        </p>
+        <p>
+          I work primarily in <strong>Clip Studio Paint</strong> for illustration, <strong>Adobe Illustrator</strong> for 2D graphics, and <strong>After Effects</strong> for motion.
+        </p>
+
+        <ul class="about-facts" role="list">
+          <li>Based in Vietnam</li>
+          <li>Digital Media @ RMIT</li>
+          <li>Visual storytelling</li>
+          <li>Warm, emotive style</li>
+        </ul>
+
+        <p class="tagline">Drawing stories, one line at a time.</p>
+      </div>
+
+      <!-- Right: portrait -->
+      <figure class="about-portrait glitch">
+        <img src="self-potrait.JPG" alt="Self-portrait of Phan Ngọc Hà" loading="lazy">
+        <div class="glitch__layers">
+          <div class="glitch__layer"></div>
+          <div class="glitch__layer"></div>
+          <div class="glitch__layer"></div>
+        </div>
+        <figcaption class="sr-only"></figcaption>
+      </figure>
+    </div>
+  </main>
+
+  <!-- ===== Scripts giữ lại (hiệu ứng của trang) ===== -->
+
+  <!-- set ảnh cho glitch layers -->
+  <script>
+  (() => {
+    const wrap = document.querySelector('.about-portrait.glitch');
+    if(!wrap) return;
+    const img = wrap.querySelector('img');
+    const url = img.getAttribute('src');
+    wrap.querySelectorAll('.glitch__layer').forEach(l=>{
+      l.style.backgroundImage = `url("${url}")`;
+    });
+  })();
+  </script>
+
+  <!-- icon trôi hai bên -->
+  <div class="bg-icons" id="bg-icons" aria-hidden="true"></div>
+  <script>
+  (() => {
+    const root = document.getElementById('bg-icons');
+    if (!root) return;
+
+    const ICONS = ['icons/csp.png','icons/ai.png','icons/after-effect.png'];
+    const IS_MOBILE = matchMedia('(max-width: 820px), (pointer:coarse)').matches;
+
+    const MAX_ALIVE  = IS_MOBILE ? 5 : 9;
+    const GAP_MIN    = IS_MOBILE ? 2200 : 1200;
+    const GAP_MAX    = IS_MOBILE ? 4200 : 2600;
+    const BURST_CHANCE = 0.38;
+    const BURST_MIN = 2, BURST_MAX = 3;
+    const DUR_MIN = 12, DUR_MAX = 18;
+    const SIZE_MIN = 42, SIZE_MAX = 62;
+
+    let alive = 0;
+    let contentRect = null;
+
+    const rand = (a,b) => a + Math.random()*(b-a);
+    const randInt = (a,b) => Math.floor(rand(a, b+1));
+    const pick = arr => arr[(Math.random()*arr.length)|0];
+
+    function measureContent(){
+      const sec = document.querySelector('.section.about');
+      contentRect = sec ? sec.getBoundingClientRect() : { left: 0, right: innerWidth };
+    }
+
+    function pickX(size){
+      const vw = innerWidth;
+      const leftMax  = Math.max(0, (contentRect?.left ?? 0) - size);
+      const rightMin = Math.min(vw - size, contentRect?.right ?? vw);
+      const zones = [];
+      if (leftMax > 40)       zones.push([0, leftMax]);
+      if (vw - rightMin > 40) zones.push([rightMin, vw - size]);
+      if (!zones.length) return Math.max(0, (vw - size) * Math.random());
+      const [s,e] = pick(zones);
+      return s + Math.random()*(e - s);
+    }
+
+    function schedule(){ setTimeout(spawnBatch, Math.round(rand(GAP_MIN, GAP_MAX))); }
+
+    function spawnBatch(){
+      const n = (Math.random() < BURST_CHANCE) ? randInt(BURST_MIN, BURST_MAX) : 1;
+      for (let i=0;i<n;i++) setTimeout(spawn, i*160);
+      schedule();
+    }
+
+    function spawn(){
+      if (alive >= MAX_ALIVE) return;
+
+      const el = document.createElement('div');
+      el.className = 'bg-icon';
+
+      const src  = pick(ICONS);
+      const size = Math.round(rand(SIZE_MIN, SIZE_MAX));
+      const dur  = rand(DUR_MIN, DUR_MAX).toFixed(2) + 's';
+      const drift= Math.round(rand(-40, 40)) + 'px';
+
+      el.style.setProperty('--img',  `url("${src}")`);
+      el.style.setProperty('--size', size + 'px');
+      el.style.setProperty('--dur',  dur);
+      el.style.setProperty('--drift', drift);
+
+      measureContent();
+      el.style.left = pickX(size) + 'px';
+
+      root.appendChild(el);
+      alive++;
+      el.addEventListener('animationend', () => { alive--; el.remove(); });
+    }
+
+    measureContent();
+    schedule();
+    addEventListener('resize', measureContent);
+  })();
+  </script>
+
+  <!-- typewriter + facts reveal -->
+  <script>
+  (() => {
+    const about   = document.querySelector('.section.about');
+    if (!about) return;
+    const content = about.querySelector('.about-content');
+    const lede    = content?.querySelector('.lede');
+    const para    = content?.querySelector('p:not(.lede)');
+    const facts   = [...(content?.querySelectorAll('.about-facts li') || [])];
+    const tagl    = content?.querySelector('.tagline');
+
+    facts.forEach(li => li.classList.add('fact-hidden'));
+
+    function typewrite(el, { cpsDesktop=28, cpsMobile=22 } = {}){
+      return new Promise(resolve => {
+        if (!el) return resolve();
+        const h = el.getBoundingClientRect().height;
+        el.style.minHeight = h + 'px';
+        const isMobile = matchMedia('(max-width: 768px)').matches;
+        const msPerChar = Math.max(10, 1000 / (isMobile ? cpsMobile : cpsDesktop));
+
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+          acceptNode: n => n.nodeValue.replace(/\s+/g,' ').trim().length
+            ? NodeFilter.FILTER_ACCEPT : NodeFilter.REJECT
+        });
+        const nodes = [], originals = [];
+        while (walker.nextNode()){ nodes.push(walker.currentNode); originals.push(walker.currentNode.nodeValue); }
+        if (!nodes.length){ el.style.minHeight=''; return resolve(); }
+
+        nodes.forEach(n => n.nodeValue = '');
+        el.classList.add('typing-caret');
+
+        const total = originals.reduce((s,t)=>s+t.length,0);
+        let shown = 0;
+        const timer = setInterval(() => {
+          shown++;
+          let remain = shown;
+          for (let i=0;i<nodes.length;i++){
+            const len = originals[i].length;
+            const take = Math.min(len, Math.max(0, remain));
+            nodes[i].nodeValue = originals[i].slice(0, take);
+            remain -= take;
+          }
+          if (shown >= total){
+            clearInterval(timer);
+            el.classList.remove('typing-caret');
+            el.classList.add('typed-done');
+            el.style.minHeight = '';
+            resolve();
+          }
+        }, msPerChar);
+      });
+    }
+
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    function waitUntilInView(el, threshold=0.2){
+      return new Promise(resolve => {
+        const io = new IntersectionObserver((ents)=>{
+          for (const ent of ents){ if (ent.isIntersecting){ io.disconnect(); resolve(); break; } }
+        }, { threshold });
+        io.observe(el);
+      });
+    }
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce){
+      facts.forEach(li => li.classList.remove('fact-hidden'));
+      return;
+    }
+
+    (async () => {
+      await waitUntilInView(about, 0.25);
+      await typewrite(lede, { cpsDesktop: 28, cpsMobile: 22 });
+      await typewrite(para, { cpsDesktop: 28, cpsMobile: 22 });
+      for (let i=0; i<facts.length; i++){
+        facts[i].classList.add('fact-show');
+        await sleep(220);
+      }
+      await typewrite(tagl, { cpsDesktop: 26, cpsMobile: 20 });
+    })();
+  })();
+  </script>
+
+  <!-- sky: chỉ còn comets + (nếu còn dùng stars trong CSS thì vẫn ok) -->
+  <script>
+  (() => {
+    const sky = document.getElementById('bg-sky');
+    if (!sky) return;
+
+    const isMobile = matchMedia('(max-width:820px)').matches;
+    const reduce   = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const GOLDY = '#fff8da';
+    const COMET_MIN_MS  = 1400, COMET_MAX_MS = 2600;
+    const COMET_CENTER_CHANCE = 0.45;
+
+    const rnd  = (a,b)=> a + Math.random()*(b-a);
+
+    if (!reduce){
+      const spawn = () => {
+        const fromRight = Math.random() < 0.6;
+        const startTop  = rnd(6, 36);
+        const startSideOffset = rnd(-8, 10);
+        const ang = fromRight ? -rnd(18,32) : rnd(148,162);
+
+        const goCenter = Math.random() < COMET_CENTER_CHANCE;
+        const travelXvw = (goCenter ? 50 : 120) * (fromRight ? -1 : 1);
+        const travelYvh = (goCenter ? rnd(-6,10) : rnd(-12,22)) * (fromRight ? 1 : 1);
+
+        const comet = document.createElement('span');
+        comet.className = 'comet';
+        comet.style.setProperty('--c', GOLDY);
+        comet.style.setProperty('--ang', ang.toFixed(2)+'deg');
+        comet.style.setProperty('--dx', travelXvw.toFixed(2)+'vw');
+        comet.style.setProperty('--dy', travelYvh.toFixed(2)+'vh');
+        comet.style.setProperty('--t',  rnd(1.2, 2.1).toFixed(2)+'s');
+        comet.style.setProperty('--len',(isMobile ? rnd(160,240) : rnd(220,340)).toFixed(0)+'px');
+
+        if (fromRight){
+          comet.style.right = startSideOffset.toFixed(2)+'vw';
+          comet.style.left  = 'initial';
+        } else {
+          comet.style.left  = startSideOffset.toFixed(2)+'vw';
+          comet.style.right = 'initial';
+        }
+        comet.style.top = startTop.toFixed(2)+'vh';
+
+        sky.appendChild(comet);
+        comet.addEventListener('animationend', () => comet.remove(), {once:true});
+
+        setTimeout(() => document.body.contains(sky) && spawn(), rnd(COMET_MIN_MS, COMET_MAX_MS));
+      };
+
+      setTimeout(spawn, rnd(500,1200));
+    }
+  })();
+  </script>
+
+  <!-- đánh dấu active cho menu -->
+  <script>
+  (() => {
+    const nav = document.querySelector('.menu-buttons');
+    if (!nav) return;
+    const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    nav.querySelectorAll('a.btn').forEach(a=>{
+      const href = (a.getAttribute('href')||'').toLowerCase();
+      if (href.endsWith(here)) a.setAttribute('aria-current','page');
+    });
+  })();
+  </script>
+
+  <!-- script tổng (nếu có dùng chung) -->
+  <script src="script.js"></script>
+  <!-- ĐÃ GỠ: <script src="router.js"></script> và mọi code page-transition/router -->
+</body>
+</html>

@@ -1,0 +1,275 @@
+@font-face {
+  font-family: "Contour";
+  src: url("fonts/ContourGenerator.otf") format("opentype");
+  font-weight: 400;              /* để normal/400 */
+  font-style: normal;
+  font-display: swap;
+}
+@font-face{
+  font-family:"Space Grotesk Variable";
+  src:
+    url("fonts/SpaceGrotesk-VariableFont_wght.woff2") format("woff2-variations"),
+    url("fonts/SpaceGrotesk-VariableFont_wght.woff2") format("woff2");
+  font-weight:300 800; /* trục wght */
+  font-style:normal; font-display:swap;
+}
+
+
+
+:root{
+  --bg-deep:#0a0a0a;
+  --text:#ffffff;
+}
+
+*{ box-sizing:border-box }
+html,body{ height:100% }
+body{
+  margin:0;
+  background:var(--bg-deep);
+  color:var(--text);
+  font-family:"Sora", system-ui, -apple-system, Segoe UI, sans-serif;
+}
+
+.center{
+  height:100vh; width:100vw;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:28px;
+}
+
+/* ===== PORTFOLIO (giữ hiệu ứng như trước) ===== */
+.logo{
+  display:flex; gap:0.06em; margin:0;
+  /* text-transform: uppercase;  <- tắt nếu font thiếu glyph HOA */
+  letter-spacing:.06em;
+  font-family: "Contour", cursive;   /* <<< dùng Contour */
+  font-weight: 400;                  /* <<< ép đúng weight */
+  line-height:1;
+}
+
+
+.logo span {
+  display:inline-block;
+  font-size:128px;
+  color:#fff;
+  text-shadow: 0 0 6px rgba(255,255,255,.55),
+               0 0 16px rgba(255,255,255,.25);
+  animation: glowBreath 4s ease-in-out infinite;
+}
+
+
+
+
+.logo span:nth-child(1){animation-delay:.0s}
+.logo span:nth-child(2){animation-delay:.3s}
+.logo span:nth-child(3){animation-delay:.6s}
+.logo span:nth-child(4){animation-delay:.9s}
+.logo span:nth-child(5){animation-delay:1.2s}
+.logo span:nth-child(6){animation-delay:1.5s}
+.logo span:nth-child(7){animation-delay:1.8s}
+.logo span:nth-child(8){animation-delay:2.1s}
+.logo span:nth-child(9){animation-delay:2.4s}
+
+@keyframes glowBreath{
+  0%,100%{ opacity:1; filter:blur(0px); text-shadow:0 0 6px rgba(255,255,255,.55),0 0 16px rgba(255,255,255,.25) }
+  50%{ opacity:.55; filter:blur(3px); text-shadow:0 0 10px rgba(255,255,255,.65),0 0 24px rgba(255,255,255,.3),0 0 40px rgba(255,255,255,.2) }
+}
+
+/* ===== Subline typing ===== */
+.subline {
+  margin: 0;
+  line-height: 1.2;
+  text-align: center;
+  font-family: "SpaceGrotesk", sans-serif; 
+  font-weight: 700;
+  font-size: 48px;
+
+  /* 🎨 pastel pink sáng sáng */
+  color: #fdeff6; /* thử #ffb6d9 hoặc #ff99cc cũng đẹp */
+
+  /* ✨ glow nhẹ */
+  text-shadow: 
+    0 0 6px rgba(255, 204, 229, 0.65),
+    0 0 18px rgba(255, 204, 229, 0.35);
+}
+
+/* caret cũng màu hồng */
+.subline .cursor {
+  color: #ffcce5;
+  text-shadow: 
+    0 0 6px rgba(255, 204, 229, 0.65),
+    0 0 14px rgba(255, 204, 229, 0.35);
+}
+
+
+.cursor{
+  display:inline-block; width:0.6ch;
+  animation: caretBlink 1s steps(1,end) infinite;
+}
+.cursor.solid{ animation:none }      /* dùng khi đang gõ/xóa */
+.cursor.hidden{ opacity:0 }          /* dùng để nháy theo yêu cầu */
+
+@keyframes caretBlink{
+  0%,50%{ opacity:1 }
+  50.01%,100%{ opacity:0 }
+}
+
+/* ===== Breakpoints ===== */
+/* Mobile ≤ 640px */
+@media (max-width:640px){
+  .logo span{ font-size: clamp(48px,14vw,72px) }
+  .subline{ font-size: clamp(22px,6.5vw,32px) }
+}
+/* Tablet 641–1024px */
+@media (min-width:641px) and (max-width:1024px){
+  .logo span{ font-size: clamp(80px,10vw,96px) }
+  .subline{ font-size: clamp(32px,4.8vw,44px) }
+}
+/* Desktop ≥ 1025px */
+@media (min-width:1025px){
+  .logo span{ font-size:128px }
+  .subline{ font-size:48px }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce){
+  .logo span{ animation:none }
+  .cursor{ animation:none }
+}
+/* vị trí vòng – đặt “overlay” quanh logo/subline */
+/* đặt vòng elip phủ quanh logo/subline */
+.orbit-wrap{
+  position:absolute; inset:0; pointer-events:none;
+  display:flex; align-items:center; justify-content:center;
+}
+.orbit-svg{
+  width: min(100vw, 1200px);  /* tăng khung hiển thị */
+  height: auto;
+  overflow: visible;
+}
+
+.orbit-text{
+  font-family: "SpaceGrotesk", sans-serif;
+  font-weight:700;
+  font-size: clamp(14px, 2.1vw, 22px);
+  letter-spacing:.08em;
+  fill:#fff;
+  filter: drop-shadow(0 0 4px rgba(255,255,255,.55))
+          drop-shadow(0 0 10px rgba(255,255,255,.25));
+}
+.orbit-text.year{ fill:#ffe8a9; }
+/* ===== Global tokens cho nav (nếu thiếu) ===== */
+:root{
+  --accent-pink:#ff8ad6;
+  --accent-cyan:#86e7ff;
+  --accent-gold:#ffd166;
+  /* --text đang có rồi; nếu chưa thì:
+  --text:#f3f5ff;
+  */
+}
+
+/* ===== Fixed menu (no-glass, dark chip) ===== */
+.menu-buttons{
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 10px; padding: 0;
+  background: transparent; border: 0; box-shadow: none;
+  z-index: 20;
+}
+
+.menu-buttons .btn{
+  --glow: var(--accent-pink, #ff8ad6);
+  display:inline-flex; align-items:center; justify-content:center;
+  padding: 10px 14px; border-radius: 999px;
+  font-weight: 800; letter-spacing:.02em; text-decoration:none;
+  color: var(--text, #f3f5ff);
+  background: #0f1116;                           /* nền đặc, không glass */
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 6px 16px rgba(0,0,0,.35);
+  transition: transform .2s, box-shadow .2s, background .2s, border-color .2s, filter .2s;
+}
+
+.menu-buttons .btn:hover,
+.menu-buttons .btn:focus-visible{
+  background: color-mix(in oklab, var(--glow), black 70%);
+  border-color: color-mix(in oklab, var(--glow), white 12%);
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--glow), transparent 65%),
+    0 14px 34px -8px color-mix(in oklab, var(--glow), transparent 78%),
+    0 10px 24px rgba(0,0,0,.35);
+  filter: saturate(1.05) brightness(1.02);
+  outline: none;
+}
+
+/* trạng thái trang hiện tại */
+.menu-buttons .btn[aria-current="page"],
+.menu-buttons .btn.is-active{
+  background: linear-gradient(180deg,
+              color-mix(in oklab, var(--glow), black 65%),
+              color-mix(in oklab, var(--glow), black 78%));
+  border-color: color-mix(in oklab, var(--glow), white 15%);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--glow), transparent 55%),
+    0 12px 28px -8px color-mix(in oklab, var(--glow), transparent 70%);
+}
+
+/* màu theo vị trí nút */
+.menu-buttons .btn:nth-child(1){ --glow: var(--accent-pink); } /* Homepage */
+.menu-buttons .btn:nth-child(2){ --glow: var(--accent-cyan); } /* About */
+.menu-buttons .btn:nth-child(3){ --glow: var(--accent-gold); } /* Works */
+.menu-buttons .btn:nth-child(4){ --glow: var(--accent-cyan); } /* Contact (tuỳ thích) */
+
+/* Mobile */
+@media (max-width:640px){
+  .menu-buttons{ top:12px; }
+  .menu-buttons .btn{ padding: 8px 12px; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion:reduce){
+  .menu-buttons .btn{ transition:none !important; }
+}
+.menu-buttons .btn{
+  /* ...các dòng cũ giữ nguyên... */
+  font-family: "Space Grotesk Variable", system-ui, -apple-system, Segoe UI, sans-serif;
+  font-weight: 700;
+  font-variation-settings: "wght" 700; /* đảm bảo weight đúng với variable font */
+  font-size: 14px;                    /* chốt size để không lệch trang khác */
+  line-height: 1;                     /* tránh đội chiều cao vì line-height */
+}
+
+/* --- 0) Thay width 100vw gây tràn bằng 100% --- */
+.center{
+  /* height cũ giữ nguyên; nếu muốn fix notch thì dùng 100svh */
+  height: 100svh;
+  width: 100%;           /* <- thay cho 100vw để khỏi vượt khung trên mobile */
+  max-width: 100%;
+  overflow-x: clip;      /* nếu trình duyệt chưa hỗ trợ thì sẽ bỏ qua */
+}
+
+/* SVG vòng quay: không cho rộng hơn màn hình */
+.orbit-wrap{ overflow: clip; }      /* hoặc hidden */
+.orbit-svg{ width: 100%; max-width: 1200px; }
+
+/* --- 1) Chặn scroll/gestures theo trục X toàn trang --- */
+html, body{
+  max-width: 100%;
+  overflow-x: hidden;        /* “khóa” tràn ngang */
+  touch-action: pan-y;       /* chỉ cho cuộn dọc, chặn pan-x mặc định */
+  overscroll-behavior-x: none; /* hết đẩy/giật ngang ở mép */
+}
+@supports (overflow: clip){
+  html, body{ overflow-x: clip; }   /* clip tốt hơn hidden */
+}
+
+/* --- 2) Nav fixed không đẩy rộng viewport ở mobile --- */
+@media (max-width: 640px){
+  .menu-buttons{
+    left: 0; right: 0; transform: none;
+    width: 100%; max-width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 0 8px;
+  }
+  .menu-buttons .btn{ white-space: nowrap; }
+}

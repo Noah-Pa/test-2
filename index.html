@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Phan Ngọc Hà — Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="homestyle.css" />
+</head>
+<body>
+  <!-- DECOR LAYERS -->
+  <div class="decor-blobs" aria-hidden="true">
+    <span class="blob pink"></span>
+    <span class="blob gold"></span>
+    <span class="blob red"></span>
+  </div>
+
+  <div class="corner-frame" aria-hidden="true">
+    <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+  </div>
+
+  <!-- NAV cố định -->
+  <div class="menu-buttons">
+    <a href="index.html"   class="btn">Homepage</a>
+    <a href="about.html"   class="btn">About</a>
+    <a href="works.html"   class="btn">Works</a>
+    <a href="contact.html" class="btn">Contact</a>
+  </div>
+
+  <div class="year-fall" id="year-fall" aria-hidden="true"></div>
+
+  <!-- MAIN -->
+  <main class="center section home" data-page="home">
+    <h1 class="logo">
+      <span>P</span><span>O</span><span>R</span><span>T</span>
+      <span>F</span><span>O</span><span>L</span><span>I</span><span>O</span>
+    </h1>
+    <p class="subline" aria-live="polite" aria-atomic="true">
+      I'm a<span id="role"></span><span id="cursor" class="cursor">|</span>
+    </p>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <small>© <span id="year"></span> Phan Ngọc Hà.</small>
+  </footer>
+
+  <!-- scripts cơ bản -->
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script src="script.js"></script>
+
+  <!-- (tuỳ chọn) đánh dấu nút đang ở trang hiện tại -->
+  <script>
+  (() => {
+    const nav = document.querySelector('.menu-buttons');
+    if (!nav) return;
+    const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    nav.querySelectorAll('a.btn').forEach(a=>{
+      const href = (a.getAttribute('href')||'').toLowerCase();
+      if (href.endsWith(here)) a.setAttribute('aria-current','page');
+    });
+  })();
+  </script>
+  <script>
+(() => {
+  const nav = document.querySelector('.menu-buttons');
+  if (!nav) return;
+  const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  nav.querySelectorAll('a.btn').forEach(a=>{
+    const href = (a.getAttribute('href')||'').toLowerCase();
+    if (href.endsWith(here)) a.setAttribute('aria-current','page');
+  });
+})();
+</script>
+</body>
+</html>

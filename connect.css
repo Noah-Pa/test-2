@@ -1,0 +1,328 @@
+/* =======================
+   CONNECT / CONTACT (standalone)
+   ======================= */
+
+/* Dark theme + palette (đồng bộ) */
+:root { --bg:#050507; --text:#f3f5ff; }
+html,body{height:100%}
+body{background:var(--bg); color:var(--text); font-family:"Sora",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+/* ============ FONTS (local) ============ */
+/* ContourGenerator (display) */
+@font-face{
+  font-family:"Contour";
+  src:
+    url("fonts/ContourGenerator.woff2") format("woff2"),
+    url("fonts/ContourGenerator.otf") format("opentype");
+  font-weight:400; font-style:normal; font-display:swap;
+}
+
+/* Space Grotesk Variable (UI/body) */
+@font-face{
+  font-family:"Space Grotesk Variable";
+  src:
+    url("fonts/SpaceGrotesk-VariableFont_wght.woff2") format("woff2-variations"),
+    url("fonts/SpaceGrotesk-VariableFont_wght.woff2") format("woff2");
+  font-weight:300 800; /* trục wght */
+  font-style:normal; font-display:swap;
+}
+
+/* ============ TOKENS ============ */
+:root{
+  --font-display: "Contour", "Space Grotesk Variable", system-ui, -apple-system, Segoe UI, sans-serif;
+  --font-ui:      "Space Grotesk Variable", system-ui, -apple-system, Segoe UI, sans-serif;
+}
+
+/* Toàn site mặc định dùng Space Grotesk Variable */
+html, body{
+  font-family: var(--font-ui);
+  font-optical-sizing: auto;     /* đẹp hơn với variable fonts */
+  font-weight: 450;              /* mid-weight mặc định, đổi tùy trang */
+}
+
+/* ============ ÁP DỤNG DISPLAY (Contour) ============ */
+/* Tiêu đề lớn các trang */
+.section.about h1,
+.section.works h1,
+.section.contact h1,
+.glitch-title,
+.glitch-ambient{
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: .02em;
+}
+
+/* (tuỳ chọn) tiêu đề mục con nếu muốn kiểu display đồng bộ */
+.works-section h2{
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: .04em;
+}
+
+/* Mọi phần còn lại tự dùng var(--font-ui) từ body */
+
+/* khung section */
+.section.contact{
+  --muted: rgba(255,255,255,.7);
+  --card: rgba(255,255,255,.04);
+  --border: rgba(255,255,255,.12);
+  --accent-pink:#ff8ad6; --accent-cyan:#86e7ff; --accent-gold:#ffd166;
+
+  max-width:1120px; margin:0 auto; padding:64px 20px 88px; position:relative;
+}
+
+/* glow nền mềm như Works/About */
+.section.contact::before{
+  content:""; position:absolute; inset:-10vh -20vw auto -20vw; height:60vh;
+  background:
+    radial-gradient(40% 50% at 25% 35%, color-mix(in oklab, var(--accent-pink), transparent 75%) 0%, transparent 70%),
+    radial-gradient(40% 50% at 75% 20%, color-mix(in oklab, var(--accent-cyan), transparent 75%) 0%, transparent 70%);
+  filter: blur(32px); opacity:.45; pointer-events:none; z-index:-1;
+}
+
+/* heading đồng bộ */
+.section.contact h1{
+  font-size: clamp(28px, 3.5vw, 44px);
+  margin: 0 0 10px; letter-spacing:.01em;
+  background: linear-gradient(90deg, var(--accent-pink), var(--accent-cyan), var(--accent-gold));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter: drop-shadow(0 0 8px color-mix(in oklab, var(--accent-pink), transparent 75%));
+}
+
+/* intro */
+.section.contact > p{ margin:0 0 28px; color:var(--muted); }
+
+/* ========== Social cards ========== */
+.social-list{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px; padding: 0; list-style: none;
+}
+
+/* Staggered reveal */
+.social-list li{ opacity:0; transform: translateY(10px); filter: blur(6px); }
+.section.contact .social-list li{ animation: reveal .7s cubic-bezier(.22,1,.36,1) forwards; }
+.social-list li:nth-child(1){ animation-delay:.05s }
+.social-list li:nth-child(2){ animation-delay:.18s }
+.social-list li:nth-child(3){ animation-delay:.31s }
+
+@keyframes reveal{
+  to{ opacity:1; transform:none; filter:blur(0) }
+}
+
+/* mỗi card có glow riêng theo vị trí */
+.social-list li:nth-child(1) a{ --glow: var(--accent-pink); }
+.social-list li:nth-child(2) a{ --glow: var(--accent-cyan); }
+.social-list li:nth-child(3) a{ --glow: var(--accent-gold); }
+
+.social-list a{
+  --size:72px;
+  display:grid; place-items:center; gap:10px;
+  padding:18px 16px; text-decoration:none; color:inherit; text-align:center;
+
+  background: linear-gradient(180deg, var(--card), transparent 140%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 10px 22px rgba(0,0,0,.35);
+  position: relative; isolation: isolate;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, filter .25s ease;
+}
+
+/* viền glow mềm */
+.social-list a::before{
+  content:""; position:absolute; inset:-1px; border-radius:inherit; z-index:-1;
+  background: radial-gradient(60% 60% at 50% 0%,
+              color-mix(in oklab, var(--glow), transparent 80%) 0%,
+              transparent 60%);
+  filter: blur(14px); opacity:0; transition:opacity .3s ease;
+}
+
+/* hover/focus */
+.social-list a:hover,
+.social-list a:focus-visible{
+  transform: translateY(-4px);
+  border-color: color-mix(in oklab, var(--glow), white 10%);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--glow), transparent 65%),
+    0 16px 40px -10px color-mix(in oklab, var(--glow), transparent 75%),
+    0 10px 28px rgba(0,0,0,.35);
+  filter: saturate(1.06) brightness(1.02);
+}
+.social-list a:hover::before,
+.social-list a:focus-visible::before{ opacity:.9; }
+
+/* icon */
+.social-list svg{ width:36px; height:36px; display:block; }
+
+/* auto-label từ aria-label */
+.social-list a[aria-label]::after{
+  content: attr(aria-label);
+  display:block; margin-top:6px; font-size:.92rem; color:var(--muted);
+}
+
+/* optional: email card lớn (nếu bạn muốn thêm ở HTML) */
+.contact-card{
+  margin-top: 22px; padding: 16px 18px;
+  border:1px solid var(--border); border-radius:14px;
+  background: linear-gradient(180deg, var(--card), transparent 140%);
+  color: var(--muted);
+}
+
+/* Responsive tweaks */
+@media (max-width:520px){
+  .social-list{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .social-list a{ padding:16px 12px; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce){
+  .social-list li{ animation:none !important; opacity:1 !important; transform:none !important; filter:none !important; }
+  .social-list a{ transition:none !important; }
+}
+/* ===== Menu: Matte Neon Pills (no glass) ===== */
+.menu-buttons{
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 10px; padding: 0;           /* bỏ nền & khung container */
+  background: transparent; border: 0; box-shadow: none;
+  z-index: 20;
+}
+
+/* Chip phẳng */
+.menu-buttons .btn{
+  --glow: var(--accent-pink, #ff8ad6);
+  display:inline-flex; align-items:center; justify-content:center;
+  padding: 10px 14px; border-radius: 999px;
+  font-weight: 800; letter-spacing:.02em; text-decoration:none;
+  color: var(--text, #f3f5ff);
+  background: #0f1116;                           /* nền đặc, không trong suốt */
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 6px 16px rgba(0,0,0,.35);        /* chiều sâu nhẹ */
+  transition: transform .2s, box-shadow .2s, background .2s, border-color .2s, filter .2s;
+}
+
+/* Hover/focus: fill bằng màu điểm nhấn (không glass) */
+.menu-buttons .btn:hover,
+.menu-buttons .btn:focus-visible{
+  background: color-mix(in oklab, var(--glow), black 70%);
+  border-color: color-mix(in oklab, var(--glow), white 12%);
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--glow), transparent 65%),
+    0 14px 34px -8px color-mix(in oklab, var(--glow), transparent 78%),
+    0 10px 24px rgba(0,0,0,.35);
+  filter: saturate(1.05) brightness(1.02);
+  outline: none;
+}
+
+/* Active page: fill đậm, chữ trắng nổi */
+.menu-buttons .btn[aria-current="page"],
+.menu-buttons .btn.is-active{
+  background: linear-gradient(180deg,
+              color-mix(in oklab, var(--glow), black 65%),
+              color-mix(in oklab, var(--glow), black 78%));
+  border-color: color-mix(in oklab, var(--glow), white 15%);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--glow), transparent 55%),
+    0 12px 28px -8px color-mix(in oklab, var(--glow), transparent 70%);
+}
+
+/* Phân màu theo vị trí (khớp palette site) */
+.menu-buttons .btn:nth-child(1){ --glow: var(--accent-pink, #ff8ad6); } /* Homepage */
+.menu-buttons .btn:nth-child(2){ --glow: var(--accent-cyan, #86e7ff); } /* About */
+.menu-buttons .btn:nth-child(3){ --glow: var(--accent-gold, #ffd166); } /* Works */
+
+/* Mobile gọn hơn */
+@media (max-width:640px){
+  .menu-buttons{ top:12px; }
+  .menu-buttons .btn{ padding: 8px 12px; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+}
+
+/* Reduced motion: giữ nguyên trạng thái */
+@media (prefers-reduced-motion:reduce){
+  .menu-buttons .btn{ transition:none !important; }
+}
+/* kẹp tràn của chính section */
+.section.contact{
+  position: relative;
+  overflow-x: clip;        /* hoặc hidden */
+}
+
+/* thu nhỏ “độ thò” hai bên */
+.section.contact::before{
+  inset: -10vh -12vw auto -12vw;   /* trước là -20vw */
+  /* phần còn lại giữ nguyên */
+}
+
+/* guard toàn trang (nếu file này chưa có) */
+html, body{
+  width:100%;
+  max-width:100%;
+  overflow-x: clip;        /* tránh thanh scroll ngang */
+}
+
+/* optional: mobile thu gọn thêm */
+@media (max-width: 600px){
+  .section.contact::before{ inset: -8vh -8vw auto -8vw; filter: blur(24px); }
+}
+.section.contact{ overflow-x: hidden; }   /* hoặc hidden cũng được */
+/* --- FIX 1: tắt hẳn mảng glow nền gây tràn --- */
+.section.contact::before{
+  content: none !important;
+}
+
+/* --- FIX 2: menu fixed trên mobile không đẩy rộng viewport --- */
+@media (max-width: 640px){
+  .menu-buttons{
+    left: 0 !important;
+    right: 0 !important;
+    transform: none !important;
+    justify-content: center;
+    flex-wrap: wrap;          /* tự xuống dòng nếu dài */
+    padding: 0 10px;
+    width: 100%;
+    max-width: 100%;
+  }
+  .menu-buttons .btn{
+    flex: 0 0 auto;
+    white-space: nowrap;      /* chữ không bị bẻ lung tung */
+  }
+}
+
+/* --- Guard cuối cùng: chặn scroll ngang toàn trang --- */
+html, body{
+  overflow-x: hidden !important;   /* dùng hidden cho tương thích rộng */
+  width: 100%;
+  max-width: 100%;
+}
+/* 0) Áp dụng box-sizing toàn cục (đặt rất sớm trong file) */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* 1) Menu mobile không vượt quá mép màn hình */
+@media (max-width: 640px){
+  .menu-buttons{
+    left: 0; right: 0; transform: none;
+    justify-content: center; flex-wrap: wrap;
+    width: 100%;
+    padding-inline: 10px;
+    box-sizing: border-box;      /* <— quan trọng nếu bạn muốn chỉ fix riêng menu */
+    max-width: 100svw;           /* canh an toàn trên iOS */
+    overflow: hidden;            /* đề phòng jitter do hiệu ứng */
+  }
+}
+
+/* 2) Nếu vẫn còn do viền glow ở thẻ mạng xã hội, kẹp lại luôn: */
+.social-list a { overflow: clip; } /* (hoặc hidden) */
+
+/* 3) Đừng quên tắt hẳn glow nền nếu bạn muốn: */
+.section.contact::before { content: none !important; }
+/* Chỉ áp cho trang contact */
+@media (max-width: 820px){
+  html, body{
+    overflow-x: hidden;           /* cắt tràn ngang */
+    overscroll-behavior-x: none;  /* ngăn scroll chaining theo trục X */
+    max-width: 100%;
+  }
+  /* Chỉ cho phép pan dọc -> cấm pan ngang */
+  body, main, .section.contact{
+    touch-action: pan-y;
+  }
+}
